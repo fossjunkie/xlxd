@@ -176,10 +176,11 @@ void CYsfProtocol::Task(void)
                     // create the client
                     CYsfClient *newclient = new CYsfClient(Callsign, Ip);
                     
-                    // aautolink, if enabled
-                    #if YSF_AUTOLINK_ENABLE
-                        newclient->SetReflectorModule(YSF_AUTOLINK_MODULE);
-                    #endif
+                    // autolink, if enabled
+                    if ( g_Config.GetYSFAutolinkEnable() )
+                    {
+                        newclient->SetReflectorModule(g_Config.GetYSFAutolinkModule());
+                    }
                     
                     // and append
                     clients->AddClient(newclient);

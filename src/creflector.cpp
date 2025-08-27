@@ -129,9 +129,10 @@ bool CReflector::Start(void)
 
         // start the reporting threads
         m_XmlReportThread = new std::thread(CReflector::XmlReportThread, this);
-#ifdef JSON_MONITOR
-        m_JsonReportThread = new std::thread(CReflector::JsonReportThread, this);
-#endif
+        if ( g_Config.IsJsonMonitorEnabled() )
+        {
+            m_JsonReportThread = new std::thread(CReflector::JsonReportThread, this);
+        }
     }
     else
     {

@@ -1,0 +1,64 @@
+module_count: 26
+json_monitor_enabled: true
+run_as_daemon: false
+
+dextra_port: 30001
+dplus_port: 20001
+dcs_port: 30051
+xlx_port: 10002
+dmrplus_port: 8880
+dmrmmdvm_port: 62030
+ysf_port: 42000
+g3_presence_port: 12346
+g3_config_port: 12345
+g3_dv_port: 40000
+imrs_port: 21110
+transcoder_port: 10100
+json_port: 10001
+
+dextra_keepalive_period: 3
+dextra_keepalive_timeout: 30
+dplus_keepalive_period: 1
+dplus_keepalive_timeout: 10
+dcs_keepalive_period: 1
+dcs_keepalive_timeout: 30
+xlx_keepalive_period: 1
+xlx_keepalive_timeout: 30
+dmrplus_keepalive_period: 1
+dmrplus_keepalive_timeout: 10
+dmrmmdvm_keepalive_period: 10
+dmrmmdvm_keepalive_timeout: 100
+ysf_keepalive_period: 3
+ysf_keepalive_timeout: 30
+g3_keepalive_period: 10
+g3_keepalive_timeout: 3600
+imrs_keepalive_period: 30
+imrs_keepalive_timeout: 150
+transcoder_keepalive_period: 5
+transcoder_keepalive_timeout: 30
+
+ysf_default_node_tx_freq: 437000000
+ysf_default_node_rx_freq: 437000000
+ysf_autolink_enable: 0
+ysf_autolink_module: B
+
+imrs_default_module: B
+
+dmriddb_use_rlx_server: true
+dmriddb_path: /xlxd/dmrid.dat
+dmriddb_refresh_rate: 180
+
+ysfnodedb_use_rlx_server: true
+ysfnodedb_path: /xlxd/ysfnode.dat
+ysfnodedb_refresh_rate: 180
+
+xml_path: /var/log/xlxd.xml
+whitelist_path: /xlxd/xlxd.whitelist
+blacklist_path: /xlxd/xlxd.blacklist
+interlinklist_path: /xlxd/xlxd.interlink
+terminal_options_path: /xlxd/xlxd.terminal
+debug_dump_path: /var/log/xlxd.debug
+
+xml_update_period: 10
+json_update_period: 10
+lastheard_users_max_size: 100

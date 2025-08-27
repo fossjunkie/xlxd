@@ -41,61 +41,78 @@ CReflector  g_Reflector;
 
 int main(int argc, const char * argv[])
 {
-#ifdef RUN_AS_DAEMON
-    
-    // redirect cout, cerr and clog to syslog
-    syslog::redirect cout_redir(std::cout);
-    syslog::redirect cerr_redir(std::cerr);
-    syslog::redirect clog_redir(std::clog);
-
-    //Fork the Parent Process
-    pid_t pid, sid;
-    pid = ::fork();
-    if ( pid < 0 )
-    {
-        exit(EXIT_FAILURE);
-    }
-
-    // We got a good pid, Close the Parent Process
-    if (pid > 0)
-    {
-        exit(EXIT_SUCCESS);
-    }
-    
-    // Change File Mask
-    ::umask(0);
-    
-    //Create a new Signature Id for our child
-    sid = ::setsid();
-    if (sid < 0)
-    {
-        exit(EXIT_FAILURE);
-    }
-    
-    // Change Directory
-    // If we cant find the directory we exit with failure.
-    if ( (::chdir("/")) < 0)
-    {
-        exit(EXIT_FAILURE);
-    }
-    
-    // Close Standard File Descriptors
-    close(STDIN_FILENO);
-    close(STDOUT_FILENO);
-    close(STDERR_FILENO);
-    
-#endif
 
     // check arguments
-    if ( argc != 4 )
+    if ( argc != 4 && argc != 5 )
     {
-        std::cout << "Usage: xlxd callsign xlxdip ambedip" << std::endl;
-        std::cout << "example: xlxd XLX999 192.168.178.212 127.0.0.1" << std::endl;
+        std::cout << "Usage: xlxd callsign xlxdip ambedip [configfile]" << std::endl;
+        std::cout << "example: xlxd XLX999 192.168.178.212 127.0.0.1 /xlxd/xlxd.yml" << std::endl;
         return 1;
     }
 
     // splash
     std::cout << "Starting xlxd " << VERSION_MAJOR << "." << VERSION_MINOR << "." << VERSION_REVISION << std::endl << std::endl;
+
+    // load configuration
+    if ( argc == 5 )
+    {
+        // Use config file provided as argument
+        g_Config.LoadFromFile(argv[4]);
+    }
+    else
+    {
+        // Try default config file locations
+        if ( !g_Config.LoadFromFile("/xlxd/xlxd.yml") && 
+             !g_Config.LoadFromFile("./xlxd.yml") )
+        {
+            std::cout << "No configuration file found, using defaults" << std::endl;
+        }
+    }
+
+    // handle daemon mode based on configuration
+    if ( g_Config.IsRunAsDaemon() )
+    {
+        // redirect cout, cerr and clog to syslog
+        syslog::redirect cout_redir(std::cout);
+        syslog::redirect cerr_redir(std::cerr);
+        syslog::redirect clog_redir(std::clog);
+
+        //Fork the Parent Process
+        pid_t pid, sid;
+        pid = ::fork();
+        if ( pid < 0 )
+        {
+            exit(EXIT_FAILURE);
+        }
+
+        // We got a good pid, Close the Parent Process
+        if (pid > 0)
+        {
+            exit(EXIT_SUCCESS);
+        }
+        
+        // Change File Mask
+        ::umask(0);
+        
+        //Create a new Signature Id for our child
+        sid = ::setsid();
+        if (sid < 0)
+        {
+            exit(EXIT_FAILURE);
+        }
+        
+        // Change Directory
+        // If we cant find the directory we exit with failure.
+        if ( (::chdir("/")) < 0)
+        {
+            exit(EXIT_FAILURE);
+        }
+        
+        // Close Standard File Descriptors
+        close(STDIN_FILENO);
+        close(STDOUT_FILENO);
+        close(STDERR_FILENO);
+    }
 
     // initialize reflector
     g_Reflector.SetCallsign(argv[1]);
@@ -111,24 +128,28 @@ int main(int argc, const char * argv[])
     std::cout << "Reflector " << g_Reflector.GetCallsign()
               << "started and listening on " << g_Reflector.GetListenIp() << std::endl;
     
-#ifdef RUN_AS_DAEMON
-	// run forever
-    while ( true )
+    // main loop - behavior based on daemon configuration
+    if ( g_Config.IsRunAsDaemon() )
     {
-        // sleep 60 seconds
-        CTimePoint::TaskSleepFor(60000);
+        // run forever
+        while ( true )
+        {
+            // sleep 60 seconds
+            CTimePoint::TaskSleepFor(60000);
+        }
     }
-#else
-    // wait any key
-    for (;;)
+    else
     {
-        // sleep 60 seconds
-        CTimePoint::TaskSleepFor(60000);
+        // wait any key
+        for (;;)
+        {
+            // sleep 60 seconds
+            CTimePoint::TaskSleepFor(60000);
 #ifdef DEBUG_DUMPFILE
-        g_Reflector.m_DebugFile.close();
+            g_Reflector.m_DebugFile.close();
 #endif
+        }
     }
-#endif
     
     // and wait for end
     g_Reflector.Stop();

@@ -42,6 +42,7 @@
 #include <algorithm>
 #include <arpa/inet.h>
 #include <ifaddrs.h>
+#include "cconfig.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////
 // defines
@@ -54,6 +55,8 @@
 
 // global ------------------------------------------------------
 
+// Global flags - now managed by configuration system at runtime
+// These defines remain for compatibility but behavior is controlled by config
 #define RUN_AS_DAEMON
 #define JSON_MONITOR
 
@@ -65,7 +68,7 @@
 
 // reflector ---------------------------------------------------
 
-#define NB_OF_MODULES                   10
+#define NB_OF_MODULES                   26                              // Use max modules for compile-time allocation
 //#define NB_OF_MODULES                   NB_MODULES_MAX
 
 // protocols ---------------------------------------------------
@@ -85,67 +88,67 @@
 #define PROTOCOL_IMRS                   9
 
 // DExtra
-#define DEXTRA_PORT                     30001                               // UDP port
-#define DEXTRA_KEEPALIVE_PERIOD         3                                   // in seconds
-#define DEXTRA_KEEPALIVE_TIMEOUT        (DEXTRA_KEEPALIVE_PERIOD*10)        // in seconds
+#define DEXTRA_PORT                     (g_Config.GetDExtraPort())          // UDP port
+#define DEXTRA_KEEPALIVE_PERIOD         (g_Config.GetDExtraKeepalivePeriod()) // in seconds
+#define DEXTRA_KEEPALIVE_TIMEOUT        (g_Config.GetDExtraKeepaliveTimeout()) // in seconds
 
 // DPlus
-#define DPLUS_PORT                      20001                               // UDP port
-#define DPLUS_KEEPALIVE_PERIOD          1                                   // in seconds
-#define DPLUS_KEEPALIVE_TIMEOUT         (DPLUS_KEEPALIVE_PERIOD*10)         // in seconds
+#define DPLUS_PORT                      (g_Config.GetDPlusPort())           // UDP port
+#define DPLUS_KEEPALIVE_PERIOD          (g_Config.GetDPlusKeepalivePeriod()) // in seconds
+#define DPLUS_KEEPALIVE_TIMEOUT         (g_Config.GetDPlusKeepaliveTimeout()) // in seconds
 
 // DCS
-#define DCS_PORT                        30051                               // UDP port
-#define DCS_KEEPALIVE_PERIOD            1                                   // in seconds
-#define DCS_KEEPALIVE_TIMEOUT           (DCS_KEEPALIVE_PERIOD*30)           // in seconds
+#define DCS_PORT                        (g_Config.GetDCSPort())             // UDP port
+#define DCS_KEEPALIVE_PERIOD            (g_Config.GetDCSKeepalivePeriod())  // in seconds
+#define DCS_KEEPALIVE_TIMEOUT           (g_Config.GetDCSKeepaliveTimeout()) // in seconds
 
 // XLX
-#define XLX_PORT                        10002                               // UDP port
-#define XLX_KEEPALIVE_PERIOD            1                                   // in seconds
-#define XLX_KEEPALIVE_TIMEOUT           (XLX_KEEPALIVE_PERIOD*30)           // in seconds
+#define XLX_PORT                        (g_Config.GetXLXPort())             // UDP port
+#define XLX_KEEPALIVE_PERIOD            (g_Config.GetXLXKeepalivePeriod())  // in seconds
+#define XLX_KEEPALIVE_TIMEOUT           (g_Config.GetXLXKeepaliveTimeout()) // in seconds
 #define XLX_RECONNECT_PERIOD            5                                   // in seconds
 
 // DMRPlus (dongle)
-#define DMRPLUS_PORT                    8880                                // UDP port
-#define DMRPLUS_KEEPALIVE_PERIOD        1                                   // in seconds
-#define DMRPLUS_KEEPALIVE_TIMEOUT       (DMRPLUS_KEEPALIVE_PERIOD*10)       // in seconds
+#define DMRPLUS_PORT                    (g_Config.GetDMRPlusPort())         // UDP port
+#define DMRPLUS_KEEPALIVE_PERIOD        (g_Config.GetDMRPlusKeepalivePeriod()) // in seconds
+#define DMRPLUS_KEEPALIVE_TIMEOUT       (g_Config.GetDMRPlusKeepaliveTimeout()) // in seconds
 #define DMRPLUS_REFLECTOR_SLOT          DMR_SLOT2
 #define DMRPLUS_REFLECTOR_COLOUR        1
 
 // DMRMmdvm
-#define DMRMMDVM_PORT                   62030                               // UDP port
-#define DMRMMDVM_KEEPALIVE_PERIOD       10                                  // in seconds
-#define DMRMMDVM_KEEPALIVE_TIMEOUT      (DMRMMDVM_KEEPALIVE_PERIOD*10)      // in seconds
+#define DMRMMDVM_PORT                   (g_Config.GetDMRMMDVMPort())        // UDP port
+#define DMRMMDVM_KEEPALIVE_PERIOD       (g_Config.GetDMRMMDVMKeepalivePeriod()) // in seconds
+#define DMRMMDVM_KEEPALIVE_TIMEOUT      (g_Config.GetDMRMMDVMKeepaliveTimeout()) // in seconds
 #define DMRMMDVM_REFLECTOR_SLOT         DMR_SLOT2
 #define DMRMMDVM_REFLECTOR_COLOUR       1
 
 // YSF
-#define YSF_PORT                        42000                               // UDP port
-#define YSF_KEEPALIVE_PERIOD            3                                   // in seconds
-#define YSF_KEEPALIVE_TIMEOUT           (YSF_KEEPALIVE_PERIOD*10)           // in seconds
-#define YSF_DEFAULT_NODE_TX_FREQ        437000000                           // in Hz
-#define YSF_DEFAULT_NODE_RX_FREQ        437000000                           // in Hz
-#define YSF_AUTOLINK_ENABLE             0                                   // 1 = enable, 0 = disable auto-link
-#define YSF_AUTOLINK_MODULE             'B'                                 // module for client to auto-link to
+#define YSF_PORT                        (g_Config.GetYSFPort())             // UDP port
+#define YSF_KEEPALIVE_PERIOD            (g_Config.GetYSFKeepalivePeriod())  // in seconds
+#define YSF_KEEPALIVE_TIMEOUT           (g_Config.GetYSFKeepaliveTimeout()) // in seconds
+#define YSF_DEFAULT_NODE_TX_FREQ        (g_Config.GetYSFDefaultNodeTxFreq()) // in Hz
+#define YSF_DEFAULT_NODE_RX_FREQ        (g_Config.GetYSFDefaultNodeRxFreq()) // in Hz
+#define YSF_AUTOLINK_ENABLE             (g_Config.GetYSFAutolinkEnable())   // 1 = enable, 0 = disable auto-link
+#define YSF_AUTOLINK_MODULE             (g_Config.GetYSFAutolinkModule())   // module for client to auto-link to
 
 // G3 Terminal
-#define G3_PRESENCE_PORT                12346                               // UDP port
-#define G3_CONFIG_PORT                  12345                               // UDP port
-#define G3_DV_PORT                      40000                               // UDP port
-#define G3_KEEPALIVE_PERIOD             10                                  // in seconds
-#define G3_KEEPALIVE_TIMEOUT            3600                                // in seconds, 1 hour
+#define G3_PRESENCE_PORT                (g_Config.GetG3PresencePort())      // UDP port
+#define G3_CONFIG_PORT                  (g_Config.GetG3ConfigPort())        // UDP port
+#define G3_DV_PORT                      (g_Config.GetG3DVPort())            // UDP port
+#define G3_KEEPALIVE_PERIOD             (g_Config.GetG3KeepalivePeriod())   // in seconds
+#define G3_KEEPALIVE_TIMEOUT            (g_Config.GetG3KeepaliveTimeout())  // in seconds, 1 hour
 
 // IMRS
-#define IMRS_PORT                       21110                               // UDP port
-#define IMRS_KEEPALIVE_PERIOD           30                                  // in seconds
-#define IMRS_KEEPALIVE_TIMEOUT          (IMRS_KEEPALIVE_PERIOD*5)           // in seconds
-#define IMRS_DEFAULT_MODULE             'B'                                 // default module to link in
+#define IMRS_PORT                       (g_Config.GetIMRSPort())            // UDP port
+#define IMRS_KEEPALIVE_PERIOD           (g_Config.GetIMRSKeepalivePeriod()) // in seconds
+#define IMRS_KEEPALIVE_TIMEOUT          (g_Config.GetIMRSKeepaliveTimeout()) // in seconds
+#define IMRS_DEFAULT_MODULE             (g_Config.GetIMRSDefaultModule())   // default module to link in
 
 // Transcoder server --------------------------------------------
 
-#define TRANSCODER_PORT                 10100                               // UDP port
-#define TRANSCODER_KEEPALIVE_PERIOD     5                                   // in seconds
-#define TRANSCODER_KEEPALIVE_TIMEOUT    30                                  // in seconds
+#define TRANSCODER_PORT                 (g_Config.GetTranscoderPort())      // UDP port
+#define TRANSCODER_KEEPALIVE_PERIOD     (g_Config.GetTranscoderKeepalivePeriod()) // in seconds
+#define TRANSCODER_KEEPALIVE_TIMEOUT    (g_Config.GetTranscoderKeepaliveTimeout()) // in seconds
 #define TRANSCODER_AMBEPACKET_TIMEOUT   400                                 // in ms
 
 // codec --------------------------------------------------------
@@ -156,32 +159,34 @@
 
 
 // DMRid database -----------------------------------------------
+// Note: These are used for conditional compilation, so must remain compile-time
+// The actual values are now provided by configuration at runtime
 
-#define DMRIDDB_USE_RLX_SERVER          1                                   // 1 = use http, 0 = use local file
-#define DMRIDDB_PATH                    "/xlxd/dmrid.dat"                   // local file path
-#define DMRIDDB_REFRESH_RATE            180                                 // in minutes
+#define DMRIDDB_USE_RLX_SERVER          1                                   // Always compile HTTP support
+#define DMRIDDB_PATH                    (g_Config.GetDMRIDDBPath().c_str()) // local file path
+#define DMRIDDB_REFRESH_RATE            (g_Config.GetDMRIDDBRefreshRate())  // in minutes
 
 // Wires-X node database ----------------------------------------
 
-#define YSFNODEDB_USE_RLX_SERVER        1                                   // 1 = use http, 0 = use local file
-#define YSFNODEDB_PATH                  "/xlxd/ysfnode.dat"                 // local file path
-#define YSFNODEDB_REFRESH_RATE          180                                 // in minutes
+#define YSFNODEDB_USE_RLX_SERVER        1                                   // Always compile HTTP support  
+#define YSFNODEDB_PATH                  (g_Config.GetYSFNodeDBPath().c_str()) // local file path
+#define YSFNODEDB_REFRESH_RATE          (g_Config.GetYSFNodeDBRefreshRate()) // in minutes
 
 // xml & json reporting -----------------------------------------
 
-#define LASTHEARD_USERS_MAX_SIZE        100
-#define XML_UPDATE_PERIOD               10                              // in seconds
-#define JSON_UPDATE_PERIOD              10                              // in seconds
-#define JSON_PORT                       10001
+#define LASTHEARD_USERS_MAX_SIZE        (g_Config.GetLastHeardUsersMaxSize())
+#define XML_UPDATE_PERIOD               (g_Config.GetXMLUpdatePeriod())     // in seconds
+#define JSON_UPDATE_PERIOD              (g_Config.GetJsonUpdatePeriod())    // in seconds
+#define JSON_PORT                       (g_Config.GetJsonPort())
 
 // system paths -------------------------------------------------
 
-#define XML_PATH                        "/var/log/xlxd.xml"
-#define WHITELIST_PATH                  "/xlxd/xlxd.whitelist"
-#define BLACKLIST_PATH                  "/xlxd/xlxd.blacklist"
-#define INTERLINKLIST_PATH              "/xlxd/xlxd.interlink"
-#define TERMINALOPTIONS_PATH            "/xlxd/xlxd.terminal"
-#define DEBUGDUMP_PATH                  "/var/log/xlxd.debug"
+#define XML_PATH                        (g_Config.GetXMLPath().c_str())
+#define WHITELIST_PATH                  (g_Config.GetWhitelistPath().c_str())
+#define BLACKLIST_PATH                  (g_Config.GetBlacklistPath().c_str())
+#define INTERLINKLIST_PATH              (g_Config.GetInterlinklistPath().c_str())
+#define TERMINALOPTIONS_PATH            (g_Config.GetTerminalOptionsPath().c_str())
+#define DEBUGDUMP_PATH                  (g_Config.GetDebugDumpPath().c_str())
 
 // system constants ---------------------------------------------
 

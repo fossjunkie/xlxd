@@ -24,15 +24,37 @@
 
 #include "main.h"
 #include "creflector.h"
+#include "cconfig.h"
 
 #include "syslog.h"
 #include <sys/stat.h>
+#include <signal.h>
 
 
 ////////////////////////////////////////////////////////////////////////////////////////
 // global objects
 
 CReflector  g_Reflector;
+CConfig&    g_Config = CConfig::GetInstance();
+
+////////////////////////////////////////////////////////////////////////////////////////
+// signal handlers
+
+void signalHandler(int signum)
+{
+    if (signum == SIGHUP)
+    {
+        std::cout << "SIGHUP received - reloading configuration..." << std::endl;
+        if (g_Config.Reload())
+        {
+            std::cout << "Configuration reloaded successfully" << std::endl;
+        }
+        else
+        {
+            std::cout << "Configuration reload failed: " << g_Config.GetLastError() << std::endl;
+        }
+    }
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////
 // function declaration
@@ -96,6 +118,16 @@ int main(int argc, const char * argv[])
 
     // splash
     std::cout << "Starting xlxd " << VERSION_MAJOR << "." << VERSION_MINOR << "." << VERSION_REVISION << std::endl << std::endl;
+
+    // load configuration
+    if ( !g_Config.Load() )
+    {
+        std::cout << "Error loading configuration: " << g_Config.GetLastError() << std::endl;
+        exit(EXIT_FAILURE);
+    }
+    
+    // setup signal handler for configuration reload
+    signal(SIGHUP, signalHandler);
 
     // initialize reflector
     g_Reflector.SetCallsign(argv[1]);

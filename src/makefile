@@ -1,6 +1,6 @@
 CC=g++
-CFLAGS=-c -std=c++11 -pthread
-LDFLAGS=-std=c++11 -pthread
+CFLAGS=-c -std=c++11 -pthread $(shell pkg-config --cflags yaml-cpp)
+LDFLAGS=-std=c++11 -pthread $(shell pkg-config --libs yaml-cpp)
 SOURCES=$(wildcard *.cpp)
 OBJECTS=$(SOURCES:.cpp=.o)
 EXECUTABLE=xlxd
@@ -31,3 +31,6 @@ install:
 	[ -f /xlxd/xlxd.terminal ] && \
 		cp ../config/xlxd.terminal /xlxd/xlxd.terminal.sample || \
 		cp ../config/xlxd.terminal /xlxd/xlxd.terminal
+	[ -f /xlxd/xlxd.yaml ] && \
+		cp ../config/xlxd.yaml /xlxd/xlxd.yaml.sample || \
+		cp ../config/xlxd.yaml /xlxd/xlxd.yaml

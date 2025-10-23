@@ -1,0 +1,132 @@
+# XLX Reflector Configuration
+# This file allows runtime configuration of XLX server settings
+# All settings are optional - if not specified, defaults from main.h will be used
+
+# Server Configuration
+server:
+  # Number of active modules (1-26, default: 10)
+  modules: 10
+  
+  # Run as daemon process (default: true)
+  run_as_daemon: true
+  
+  # Enable JSON monitoring interface (default: true)
+  json_monitor: true
+
+# Network Protocol Configuration
+network:
+  protocols:
+    # DExtra Protocol (D-Star)
+    dextra:
+      port: 30001
+      keepalive_period: 3      # seconds
+      keepalive_timeout: 30    # seconds
+    
+    # DPlus Protocol (D-Star)
+    dplus:
+      port: 20001
+      keepalive_period: 1      # seconds
+      keepalive_timeout: 10    # seconds
+    
+    # DCS Protocol (D-Star)
+    dcs:
+      port: 30051
+      keepalive_period: 1      # seconds
+      keepalive_timeout: 30    # seconds
+    
+    # XLX Interlink Protocol
+    xlx:
+      port: 10002
+      keepalive_period: 1      # seconds
+      keepalive_timeout: 30    # seconds
+      reconnect_period: 5      # seconds
+    
+    # DMRPlus Protocol (DMR dongles)
+    dmrplus:
+      port: 8880
+      keepalive_period: 1      # seconds
+      keepalive_timeout: 10    # seconds
+      reflector_slot: 2        # DMR slot (1 or 2)
+      reflector_colour: 1      # Color code
+    
+    # MMDVM Protocol (DMR hotspots)
+    dmrmmdvm:
+      port: 62030
+      keepalive_period: 10     # seconds
+      keepalive_timeout: 100   # seconds
+      reflector_slot: 2        # DMR slot (1 or 2)
+      reflector_colour: 1      # Color code
+    
+    # YSF Protocol (C4FM/System Fusion)
+    ysf:
+      port: 42000
+      keepalive_period: 3      # seconds
+      keepalive_timeout: 30    # seconds
+      default_tx_freq: 437000000  # Hz (437 MHz)
+      default_rx_freq: 437000000  # Hz (437 MHz)
+      autolink_enable: false   # Auto-link clients to module
+      autolink_module: 'B'     # Module for auto-link (A-Z)
+    
+    # G3 Terminal Protocol (Icom)
+    g3_terminal:
+      presence_port: 12346
+      config_port: 12345
+      dv_port: 40000
+      keepalive_period: 10     # seconds
+      keepalive_timeout: 3600  # seconds (1 hour)
+    
+    # IMRS Protocol (Yaesu)
+    imrs:
+      port: 21110
+      keepalive_period: 30     # seconds
+      keepalive_timeout: 150   # seconds
+      default_module: 'B'      # Module (A-Z)
+
+# AMBE Transcoder Configuration
+transcoder:
+  port: 10100
+  keepalive_period: 5        # seconds
+  keepalive_timeout: 30      # seconds
+  ambe_packet_timeout: 400   # milliseconds
+
+# Reporting and Monitoring
+reporting:
+  # XML Status Reports
+  xml:
+    enabled: true
+    update_period: 10        # seconds
+    file_path: "/var/log/xlxd.xml"
+  
+  # JSON Status Reports
+  json:
+    enabled: true
+    update_period: 10        # seconds
+    port: 10001
+  
+  # Maximum users in last heard list
+  lastheard_users_max: 100
+
+# Database Configuration
+databases:
+  # DMR ID Database
+  dmrid:
+    use_http: true           # Use HTTP server (true) or local file (false)
+    file_path: "/xlxd/dmrid.dat"
+    refresh_rate: 180        # minutes
+  
+  # YSF Node Database
+  ysfnode:
+    use_http: true           # Use HTTP server (true) or local file (false)
+    file_path: "/xlxd/ysfnode.dat"
+    refresh_rate: 180        # minutes
+
+# Security Configuration
+security:
+  whitelist_path: "/xlxd/xlxd.whitelist"
+  blacklist_path: "/xlxd/xlxd.blacklist"
+  interlink_path: "/xlxd/xlxd.interlink"
+  terminal_options_path: "/xlxd/xlxd.terminal"
+
+# Logging Configuration
+logging:
+  debug_dump_path: "/var/log/xlxd.debug"

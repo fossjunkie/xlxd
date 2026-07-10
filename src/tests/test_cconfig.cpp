@@ -19,6 +19,14 @@ static void TestTrim(void)
     CHECK(CConfig::Trim("x") == "x");
 }
 
+static void TestToLower(void)
+{
+    CHECK(CConfig::ToLower("MixEd") == "mixed");
+    CHECK(CConfig::ToLower("") == "");
+    CHECK(CConfig::ToLower("abc") == "abc");
+    CHECK(CConfig::ToLower("ABC123") == "abc123");
+}
+
 static void TestParseBool(void)
 {
     bool b = false;
@@ -42,11 +50,17 @@ static void TestParseUint(void)
     CHECK(!CConfig::ParseUint("", &u));
     CHECK(!CConfig::ParseUint("12x", &u));
     CHECK(!CConfig::ParseUint("-1", &u));
+    CHECK(!CConfig::ParseUint("4294967296", &u));          // 2^32, overflow
+    CHECK(!CConfig::ParseUint("99999999999999999999", &u)); // way overflow
+    CHECK(!CConfig::ParseUint(" 42", &u));                  // leading space
+    CHECK(!CConfig::ParseUint(" -1", &u));                  // space then sign
+    CHECK(!CConfig::ParseUint("+5", &u));                   // leading plus
 }
 
 int main(void)
 {
     TestTrim();
+    TestToLower();
     TestParseBool();
     TestParseUint();
     if ( g_Failures == 0 )

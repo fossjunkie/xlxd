@@ -7,6 +7,8 @@
 #include "main.h"
 #include "cconfig.h"   // main.h does not include us until Task 3
 #include <cstdlib>
+#include <cerrno>
+#include <climits>
 
 CConfig g_Config;
 
@@ -35,7 +37,8 @@ std::string CConfig::Trim(const std::string &str)
 std::string CConfig::ToLower(const std::string &str)
 {
     std::string result(str);
-    std::transform(result.begin(), result.end(), result.begin(), ::tolower);
+    std::transform(result.begin(), result.end(), result.begin(),
+                   [](unsigned char c){ return (char)::tolower(c); });
     return result;
 }
 
@@ -57,13 +60,16 @@ bool CConfig::ParseBool(const std::string &str, bool *value)
 
 bool CConfig::ParseUint(const std::string &str, unsigned *value)
 {
-    if ( str.empty() )
+    // require a leading digit: rejects empty, sign chars, and leading
+    // whitespace (all of which strtoul would otherwise silently accept)
+    if ( str.empty() || !::isdigit((unsigned char)str[0]) )
     {
         return false;
     }
+    errno = 0;
     char *end = NULL;
     unsigned long v = ::strtoul(str.c_str(), &end, 10);
-    if ( (*end != '\0') || (str[0] == '-') )
+    if ( (*end != '\0') || (errno == ERANGE) || (v > UINT_MAX) )
     {
         return false;
     }

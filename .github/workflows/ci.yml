@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-xlxd:
+    name: Build xlxd + unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential
+      - name: Build xlxd
+        run: make -C src -j"$(nproc)"
+      - name: Run CConfig unit tests
+        run: make -C src test
+
+  compile-ambed:
+    name: Compile-check ambed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential
+      - name: Compile ambed objects (no link; libftd2xx unavailable in CI)
+        run: |
+          cd ambed
+          status=0
+          for f in *.cpp; do
+            echo "compiling $f"
+            g++ -c -std=c++11 -pthread "$f" -o /dev/null || status=1
+          done
+          exit $status
+
+  lint-php:
+    name: PHP lint dashboards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - name: php -l all dashboard PHP files
+        run: |
+          status=0
+          while IFS= read -r -d '' f; do
+            php -l "$f" || status=1
+          done < <(find dashboard1 dashboard2 -name '*.php' -print0)
+          exit $status

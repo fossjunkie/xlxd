@@ -717,7 +717,7 @@ uint8 CDmrplusProtocol::GetNextSeqId(uint8 uiSeqId) const
 char CDmrplusProtocol::DmrDstIdToModule(uint32 tg) const
 {
     // is it a 4xxx ?
-    if ( (tg >= 4001) && (tg <= (4000 + NB_OF_MODULES)) )
+    if ( (tg >= 4001) && (tg <= (4000 + g_Config.GetModulesCount())) )
     {
         return ((char)(tg - 4001) + 'A');
     }

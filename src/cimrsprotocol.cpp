@@ -669,7 +669,7 @@ void CImrsProtocol::EncodePongPacket(CBuffer *Buffer) const
     uint32 dgids32 = 0x00000004;
     uint32 mask32  = 0x00000400;
     // modules 10->31
-    for ( int i = 0; i < (int)(MIN(NB_OF_MODULES,22)); i++ )
+    for ( int i = 0; i < (int)(MIN(g_Config.GetModulesCount(),22)); i++ )
     {
         dgids32 |= mask32;
         mask32 = mask32 << 1;
@@ -681,7 +681,7 @@ void CImrsProtocol::EncodePongPacket(CBuffer *Buffer) const
     // module 32->35
     uint8 dgids8 = 0x00;
     uint8 mask8 = 0x01;
-    for ( int i = 22; i < NB_OF_MODULES; i++ )
+    for ( int i = 22; i < g_Config.GetModulesCount(); i++ )
     {
         dgids8 |= mask8;
         mask8 = mask8 << 1;
@@ -914,7 +914,7 @@ char CImrsProtocol::DgidToModule(uint8 uiDgid) const
 {
     char cModule = ' ';
     
-    if ( (uiDgid >= 10) && (uiDgid < (10+NB_OF_MODULES)) )
+    if ( (uiDgid >= 10) && (uiDgid < (10+g_Config.GetModulesCount())) )
     {
         cModule = 'A' + (uiDgid-10);
     }
@@ -925,7 +925,7 @@ uint8 CImrsProtocol::ModuleToDgid(char cModule) const
 {
     uint8 uiDgid = 0x00;
     
-    if ( (cModule >= 'A') && (cModule < ('A'+NB_OF_MODULES)) )
+    if ( (cModule >= 'A') && (cModule < ('A'+g_Config.GetModulesCount())) )
     {
         uiDgid = 10 + (cModule - 'A');
     }

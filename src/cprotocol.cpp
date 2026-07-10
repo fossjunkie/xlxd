@@ -36,7 +36,7 @@ CProtocol::CProtocol()
 {
     m_bStopThread = false;
     m_pThread = NULL;
-    m_Streams.reserve(NB_OF_MODULES);
+    m_Streams.reserve(g_Config.GetModulesCount());
 }
 
 

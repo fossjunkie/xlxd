@@ -40,7 +40,7 @@ CReflector::CReflector()
     m_bStopThreads = false;
     m_XmlReportThread = NULL;
     m_JsonReportThread = NULL;
-    for ( int i = 0; i < NB_OF_MODULES; i++ )
+    for ( int i = 0; i < NB_MODULES_MAX; i++ )
     {
         m_RouterThreads[i] = NULL;
     }
@@ -58,7 +58,7 @@ CReflector::CReflector(const CCallsign &callsign)
     m_bStopThreads = false;
     m_XmlReportThread = NULL;
     m_JsonReportThread = NULL;
-    for ( int i = 0; i < NB_OF_MODULES; i++ )
+    for ( int i = 0; i < NB_MODULES_MAX; i++ )
     {
         m_RouterThreads[i] = NULL;
     }
@@ -82,7 +82,7 @@ CReflector::~CReflector()
         m_JsonReportThread->join();
         delete m_JsonReportThread;
     }
-    for ( int i = 0; i < NB_OF_MODULES; i++ )
+    for ( int i = 0; i < NB_MODULES_MAX; i++ )
     {
         if ( m_RouterThreads[i] != NULL )
         {
@@ -122,7 +122,7 @@ bool CReflector::Start(void)
     if ( ok )
     {
         // start one thread per reflector module
-        for ( int i = 0; i < NB_OF_MODULES; i++ )
+        for ( int i = 0; i < g_Config.GetModulesCount(); i++ )
         {
             m_RouterThreads[i] = new std::thread(CReflector::RouterThread, this, &(m_Streams[i]));
         }
@@ -162,7 +162,7 @@ void CReflector::Stop(void)
     }
 
     // stop & delete all router thread
-    for ( int i = 0; i < NB_OF_MODULES; i++ )
+    for ( int i = 0; i < g_Config.GetModulesCount(); i++ )
     {
         if ( m_RouterThreads[i] != NULL )
         {
@@ -559,7 +559,7 @@ void CReflector::OnStreamClose(const CCallsign &callsign)
 int CReflector::GetModuleIndex(char module) const
 {
     int i = (int)module - (int)'A';
-    if ( (i < 0) || (i >= NB_OF_MODULES) )
+    if ( (i < 0) || (i >= g_Config.GetModulesCount()) )
     {
         i = -1;
     }
@@ -672,11 +672,11 @@ void CReflector::SendJsonReflectorObject(CUdpSocket &Socket, CIp &Ip)
 
 	// build string
 	::sprintf(Buffer, "{\"reflector\":\"%s\",\"modules\":[", cs);
-    for ( int i = 0; i < NB_OF_MODULES; i++ )
+    for ( int i = 0; i < g_Config.GetModulesCount(); i++ )
     {
     	::strcat(Buffer, mod);
     	mod[1]++;
-        if ( i < NB_OF_MODULES-1 )
+        if ( i < g_Config.GetModulesCount()-1 )
         {
         	::strcat(Buffer, ",");
         }

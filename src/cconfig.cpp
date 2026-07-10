@@ -19,7 +19,7 @@ CConfig g_Config;
 CConfig::CConfig()
     : m_Callsign("")
     , m_ListenIp("0.0.0.0")
-    , m_uModules(NB_OF_MODULES)
+    , m_uModules(10)
     , m_bDaemon(true)
     , m_TranscoderIp("127.0.0.1")
     , m_uTranscoderPort(TRANSCODER_PORT)

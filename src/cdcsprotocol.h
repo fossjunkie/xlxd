@@ -93,7 +93,7 @@ protected:
     CTimePoint          m_LastKeepaliveTime;
     
     // for queue header caches
-    std::array<CDcsStreamCacheItem, NB_OF_MODULES>    m_StreamsCache;
+    std::array<CDcsStreamCacheItem, NB_MODULES_MAX>    m_StreamsCache;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////

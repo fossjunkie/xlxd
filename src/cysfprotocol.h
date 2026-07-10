@@ -133,7 +133,7 @@ protected:
     CTimePoint          m_LastKeepaliveTime;
     
     // for queue header caches
-    std::array<CYsfStreamCacheItem, NB_OF_MODULES>    m_StreamsCache;
+    std::array<CYsfStreamCacheItem, NB_MODULES_MAX>    m_StreamsCache;
     
     // for wires-x
     CWiresxCmdHandler   m_WiresxCmdHandler;

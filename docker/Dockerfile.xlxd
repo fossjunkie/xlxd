@@ -1,0 +1,30 @@
+# syntax=docker/dockerfile:1
+
+# ---- build stage -------------------------------------------------------
+FROM debian:bookworm-slim AS build
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends build-essential ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+# only the daemon sources are needed to build xlxd
+COPY src/ ./src/
+RUN make -C src -j"$(nproc)"
+
+# ---- runtime stage -----------------------------------------------------
+FROM debian:bookworm-slim AS runtime
+LABEL org.opencontainers.image.title="xlxd" \
+      org.opencontainers.image.description="XLX multiprotocol D-Star/DMR/YSF reflector" \
+      org.opencontainers.image.source="https://github.com/LX3JL/xlxd" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later"
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libstdc++6 \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/src/xlxd /usr/local/bin/xlxd
+# ship the commented sample so operators can copy it out of the image
+COPY config/xlxd.ini /etc/xlxd/xlxd.ini.sample
+COPY docker/entrypoint-xlxd.sh /usr/local/bin/entrypoint-xlxd.sh
+RUN chmod +x /usr/local/bin/entrypoint-xlxd.sh
+# UDP protocol ports (host networking is recommended; these are documentation)
+EXPOSE 10001/udp 10002/udp 20001/udp 30001/udp 30051/udp 42000/udp 62030/udp 8880/udp 21110/udp
+VOLUME ["/etc/xlxd", "/xlxd", "/var/log"]
+ENTRYPOINT ["/usr/local/bin/entrypoint-xlxd.sh"]

@@ -1,0 +1,12 @@
+.git
+.github
+docs
+.claude
+.worktrees
+*.o
+src/xlxd
+src/tests/test_cconfig
+ambed/ambed
+ambedtest/ambedtest
+dashboard1
+**/.DS_Store

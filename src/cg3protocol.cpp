@@ -50,23 +50,23 @@ bool CG3Protocol::Init(void)
     m_ReflectorCallsign.PatchCallsign(0, (const uint8 *)"XLX", 3);
 
     // create our DV socket
-    ok &= m_Socket.Open(G3_DV_PORT);
+    ok &= m_Socket.Open(g_Config.GetG3DvPort());
     if ( !ok )
     {
-        std::cout << "Error opening socket on port UDP" << G3_DV_PORT << " on ip " << g_Reflector.GetListenIp() << std::endl;
+        std::cout << "Error opening socket on port UDP" << g_Config.GetG3DvPort() << " on ip " << g_Reflector.GetListenIp() << std::endl;
     }
 
     //create helper sockets
-    ok &= m_PresenceSocket.Open(G3_PRESENCE_PORT);
+    ok &= m_PresenceSocket.Open(g_Config.GetG3PresencePort());
     if ( !ok )
     {
-        std::cout << "Error opening socket on port UDP" << G3_PRESENCE_PORT << " on ip " << g_Reflector.GetListenIp() << std::endl;
+        std::cout << "Error opening socket on port UDP" << g_Config.GetG3PresencePort() << " on ip " << g_Reflector.GetListenIp() << std::endl;
     }
 
-    ok &= m_ConfigSocket.Open(G3_CONFIG_PORT);
+    ok &= m_ConfigSocket.Open(g_Config.GetG3ConfigPort());
     if ( !ok )
     {
-        std::cout << "Error opening socket on port UDP" << G3_CONFIG_PORT << " on ip " << g_Reflector.GetListenIp() << std::endl;
+        std::cout << "Error opening socket on port UDP" << g_Config.GetG3ConfigPort() << " on ip " << g_Reflector.GetListenIp() << std::endl;
     }
 
 #ifndef DEBUG_NO_G3_ICMP_SOCKET
@@ -169,7 +169,7 @@ void CG3Protocol::PresenceTask(void)
     {
 
         CIp Ip(ReqIp);
-        Ip.GetSockAddr()->sin_port = htons(G3_DV_PORT);
+        Ip.GetSockAddr()->sin_port = htons(g_Config.GetG3DvPort());
 
         if (Buffer.size() == 32)
         {
@@ -474,7 +474,7 @@ void CG3Protocol::Task(void)
     HandleQueue();
 
     // keep alive during idle if needed
-    if ( m_LastKeepaliveTime.DurationSinceNow() > G3_KEEPALIVE_PERIOD )
+    if ( m_LastKeepaliveTime.DurationSinceNow() > g_Config.GetG3KeepalivePeriod() )
     {
         // handle keep alives
         HandleKeepalives();
@@ -482,7 +482,7 @@ void CG3Protocol::Task(void)
         // update time
         m_LastKeepaliveTime.Now();
 
-        // reload option if needed - called once every G3_KEEPALIVE_PERIOD
+        // reload option if needed - called once every g_Config.GetG3KeepalivePeriod()
         NeedReload();
     }
 }

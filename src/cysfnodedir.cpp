@@ -128,8 +128,8 @@ bool CYsfNodeDir::FindFrequencies(const CCallsign &callsign, uint32 *txfreq, uin
     }
     else
     {
-        *txfreq = YSF_DEFAULT_NODE_TX_FREQ;
-        *rxfreq = YSF_DEFAULT_NODE_RX_FREQ;
+        *txfreq = g_Config.GetYsfDefaultTxFreq();
+        *rxfreq = g_Config.GetYsfDefaultRxFreq();
         return false;
     }
 }

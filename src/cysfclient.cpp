@@ -48,5 +48,5 @@ CYsfClient::CYsfClient(const CYsfClient &client)
 
 bool CYsfClient::IsAlive(void) const
 {
-    return (m_LastKeepaliveTime.DurationSinceNow() < YSF_KEEPALIVE_TIMEOUT);
+    return (m_LastKeepaliveTime.DurationSinceNow() < g_Config.GetYsfKeepaliveTimeout());
 }

@@ -46,10 +46,10 @@ bool CImrsProtocol::Init(void)
     m_ReflectorCallsign.PatchCallsign(0, (const uint8 *)"IMR", 3);
     
     // create our socket
-    ok &= m_Socket.Open(IMRS_PORT);
+    ok &= m_Socket.Open(g_Config.GetImrsPort());
     if ( !ok )
     {
-        std::cout << "Error opening socket on port UDP" << IMRS_PORT << " on ip " << g_Reflector.GetListenIp() << std::endl;
+        std::cout << "Error opening socket on port UDP" << g_Config.GetImrsPort() << " on ip " << g_Reflector.GetListenIp() << std::endl;
     }
     
     // update time
@@ -82,7 +82,7 @@ void CImrsProtocol::Task(void)
     if ( m_Socket.Receive(&Buffer, &Ip, 20) != -1 )
     {
         // force port
-        Ip.SetPort(IMRS_PORT);
+        Ip.SetPort(g_Config.GetImrsPort());
         // crack the packet
         if ( IsValidDvFramePacket(Ip, Buffer, Frames) )
         {
@@ -125,11 +125,11 @@ void CImrsProtocol::Task(void)
             
             // acknowledge request
             EncodePongPacket(&Buffer);
-            m_Socket.Send(Buffer, Ip, IMRS_PORT);
+            m_Socket.Send(Buffer, Ip, g_Config.GetImrsPort());
 
             // our turn
             EncodePingPacket(&Buffer);
-            m_Socket.Send(Buffer, Ip, IMRS_PORT);
+            m_Socket.Send(Buffer, Ip, g_Config.GetImrsPort());
         }
         else if ( IsValidConnectPacket(Buffer, &Callsign, &Version) )
         {
@@ -153,7 +153,7 @@ void CImrsProtocol::Task(void)
                     // create the client
                     CImrsClient *newclient = new CImrsClient(Callsign, Ip);
                     // connect to default module
-                    newclient->SetReflectorModule(IMRS_DEFAULT_MODULE);
+                    newclient->SetReflectorModule(g_Config.GetImrsDefaultModule());
                     
                     // and append
                     clients->AddClient(newclient);
@@ -181,7 +181,7 @@ void CImrsProtocol::Task(void)
     HandleQueue();
     
     // keep client alive
-    if ( m_LastKeepaliveTime.DurationSinceNow() > IMRS_KEEPALIVE_PERIOD )
+    if ( m_LastKeepaliveTime.DurationSinceNow() > g_Config.GetImrsKeepalivePeriod() )
     {
         //
         HandleKeepalives();
@@ -328,7 +328,7 @@ void CImrsProtocol::HandleQueue(void)
                 if ( !client->IsAMaster() && (client->GetReflectorModule() == packet->GetModuleId()) )
                 {
                     // no, send the packet
-                    m_Socket.Send(buffer, client->GetIp(), IMRS_PORT);
+                    m_Socket.Send(buffer, client->GetIp(), g_Config.GetImrsPort());
                     //std::cout << "sending " << buffer.size() << " bytes to " << client->GetIp() << std::endl;
                 }
                 // as DR-2X doesn't seems to respond to keepalives when receiving a stream

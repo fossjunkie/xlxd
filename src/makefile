@@ -14,7 +14,15 @@ $(EXECUTABLE): $(OBJECTS)
 	$(CC) $(CFLAGS) $< -o $@
 
 clean:
-	$(RM) $(EXECUTABLE) *.o
+	$(RM) $(EXECUTABLE) *.o tests/test_cconfig
+
+test: tests/test_cconfig
+	./tests/test_cconfig
+
+tests/test_cconfig: tests/test_cconfig.cpp cconfig.cpp cconfig.h
+	$(CC) $(LDFLAGS) -I. tests/test_cconfig.cpp cconfig.cpp -o tests/test_cconfig
+
+.PHONY: all clean install test
 
 install:
 	mkdir -p /xlxd

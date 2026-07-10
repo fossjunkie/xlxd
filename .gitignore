@@ -1,5 +1,6 @@
 *.o
 src/xlxd
+src/tests/test_cconfig
 ambed/ambed
 ambedtest/ambedtest
 .DS_Store

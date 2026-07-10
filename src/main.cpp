@@ -39,69 +39,142 @@ CReflector  g_Reflector;
 
 #include "cusers.h"
 
+static void PrintUsage(void)
+{
+    std::cout << "Usage: xlxd [-c <configfile>] [-f]" << std::endl;
+    std::cout << "       xlxd <callsign> <listenip> <ambedip>       (deprecated)" << std::endl;
+    std::cout << std::endl;
+    std::cout << "  -c, --config <file>   configuration file (default /etc/xlxd/xlxd.ini)" << std::endl;
+    std::cout << "  -f, --foreground      stay in foreground, log to stdout" << std::endl;
+    std::cout << "  -h, --help            this help" << std::endl;
+}
+
 int main(int argc, const char * argv[])
 {
-#ifdef RUN_AS_DAEMON
-    
-    // redirect cout, cerr and clog to syslog
-    syslog::redirect cout_redir(std::cout);
-    syslog::redirect cerr_redir(std::cerr);
-    syslog::redirect clog_redir(std::clog);
+    std::string configpath("/etc/xlxd/xlxd.ini");
+    bool configexplicit = false;
+    bool forceforeground = false;
+    std::vector<std::string> positional;
 
-    //Fork the Parent Process
-    pid_t pid, sid;
-    pid = ::fork();
-    if ( pid < 0 )
+    // parse command line
+    for ( int i = 1; i < argc; i++ )
     {
-        exit(EXIT_FAILURE);
+        std::string arg(argv[i]);
+        if ( (arg == "-c") || (arg == "--config") )
+        {
+            if ( ++i >= argc )
+            {
+                PrintUsage();
+                return 1;
+            }
+            configpath = argv[i];
+            configexplicit = true;
+        }
+        else if ( (arg == "-f") || (arg == "--foreground") )
+        {
+            forceforeground = true;
+        }
+        else if ( (arg == "-h") || (arg == "--help") )
+        {
+            PrintUsage();
+            return 0;
+        }
+        else if ( !arg.empty() && (arg[0] == '-') )
+        {
+            std::cout << "Unknown option " << arg << std::endl;
+            PrintUsage();
+            return 1;
+        }
+        else
+        {
+            positional.push_back(arg);
+        }
     }
 
-    // We got a good pid, Close the Parent Process
-    if (pid > 0)
+    // load configuration file
+    if ( !g_Config.LoadFromFile(configpath, configexplicit) )
     {
-        exit(EXIT_SUCCESS);
-    }
-    
-    // Change File Mask
-    ::umask(0);
-    
-    //Create a new Signature Id for our child
-    sid = ::setsid();
-    if (sid < 0)
-    {
-        exit(EXIT_FAILURE);
-    }
-    
-    // Change Directory
-    // If we cant find the directory we exit with failure.
-    if ( (::chdir("/")) < 0)
-    {
-        exit(EXIT_FAILURE);
-    }
-    
-    // Close Standard File Descriptors
-    close(STDIN_FILENO);
-    close(STDOUT_FILENO);
-    close(STDERR_FILENO);
-    
-#endif
-
-    // check arguments
-    if ( argc != 4 )
-    {
-        std::cout << "Usage: xlxd callsign xlxdip ambedip" << std::endl;
-        std::cout << "example: xlxd XLX999 192.168.178.212 127.0.0.1" << std::endl;
         return 1;
+    }
+
+    // legacy positional arguments override the configuration file
+    if ( positional.size() == 3 )
+    {
+        std::cout << "Warning: positional arguments are deprecated, "
+                  << "please use " << configpath << " instead (see xlxd -h)" << std::endl;
+        g_Config.SetCallsign(positional[0]);
+        g_Config.SetListenIp(positional[1]);
+        g_Config.SetTranscoderIp(positional[2]);
+    }
+    else if ( !positional.empty() )
+    {
+        PrintUsage();
+        return 1;
+    }
+
+    // a callsign is mandatory
+    if ( g_Config.GetCallsign().empty() )
+    {
+        std::cout << "No reflector callsign configured "
+                  << "(set [reflector] callsign in " << configpath << ")" << std::endl;
+        return 1;
+    }
+
+    // daemonize if configured and not overridden
+    if ( g_Config.IsDaemon() && !forceforeground )
+    {
+        // redirect cout, cerr and clog to syslog
+        // (leaked deliberately: they must live until process exit)
+        new syslog::redirect(std::cout);
+        new syslog::redirect(std::cerr);
+        new syslog::redirect(std::clog);
+
+        // Fork the Parent Process
+        pid_t pid, sid;
+        pid = ::fork();
+        if ( pid < 0 )
+        {
+            exit(EXIT_FAILURE);
+        }
+
+        // We got a good pid, Close the Parent Process
+        if ( pid > 0 )
+        {
+            exit(EXIT_SUCCESS);
+        }
+
+        // Change File Mask
+        ::umask(0);
+
+        // Create a new Signature Id for our child
+        sid = ::setsid();
+        if ( sid < 0 )
+        {
+            exit(EXIT_FAILURE);
+        }
+
+        // Change Directory
+        // If we cant find the directory we exit with failure.
+        if ( (::chdir("/")) < 0 )
+        {
+            exit(EXIT_FAILURE);
+        }
+
+        // Close Standard File Descriptors
+        close(STDIN_FILENO);
+        close(STDOUT_FILENO);
+        close(STDERR_FILENO);
     }
 
     // splash
     std::cout << "Starting xlxd " << VERSION_MAJOR << "." << VERSION_MINOR << "." << VERSION_REVISION << std::endl << std::endl;
+    g_Config.Dump();
 
     // initialize reflector
-    g_Reflector.SetCallsign(argv[1]);
-    g_Reflector.SetListenIp(CIp(argv[2]));
-    g_Reflector.SetTranscoderIp(CIp(CIp(argv[3])));
-  
+    g_Reflector.SetCallsign(g_Config.GetCallsign().c_str());
+    g_Reflector.SetListenIp(CIp(g_Config.GetListenIp().c_str()));
+    g_Reflector.SetTranscoderIp(CIp(g_Config.GetTranscoderIp().c_str()));
+
     // and let it run
     if ( !g_Reflector.Start() )
     {
@@ -109,31 +182,19 @@ int main(int argc, const char * argv[])
         exit(EXIT_FAILURE);
     }
     std::cout << "Reflector " << g_Reflector.GetCallsign()
-              << "started and listening on " << g_Reflector.GetListenIp() << std::endl;
-    
-#ifdef RUN_AS_DAEMON
-	// run forever
+              << " started and listening on " << g_Reflector.GetListenIp() << std::endl;
+
+    // run forever
     while ( true )
     {
         // sleep 60 seconds
         CTimePoint::TaskSleepFor(60000);
     }
-#else
-    // wait any key
-    for (;;)
-    {
-        // sleep 60 seconds
-        CTimePoint::TaskSleepFor(60000);
-#ifdef DEBUG_DUMPFILE
-        g_Reflector.m_DebugFile.close();
-#endif
-    }
-#endif
-    
+
     // and wait for end
     g_Reflector.Stop();
     std::cout << "Reflector stopped" << std::endl;
-    
+
     // done
     exit(EXIT_SUCCESS);
 }

@@ -67,7 +67,7 @@ bool CDmrmmdvmProtocol::Init(void)
     //m_ReflectorCallsign.PatchCallsign(0, (const uint8 *)"DMR", 3);
     
     // create our socket
-    ok &= m_Socket.Open(DMRMMDVM_PORT);
+    ok &= m_Socket.Open(g_Config.GetDmrmmdvmPort());
     
     // update time
     m_LastKeepaliveTime.Now();
@@ -262,7 +262,7 @@ void CDmrmmdvmProtocol::Task(void)
     
     
     // keep client alive
-    if ( m_LastKeepaliveTime.DurationSinceNow() > DMRMMDVM_KEEPALIVE_PERIOD )
+    if ( m_LastKeepaliveTime.DurationSinceNow() > g_Config.GetDmrmmdvmKeepalivePeriod() )
     {
         //
         HandleKeepalives();

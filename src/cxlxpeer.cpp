@@ -83,7 +83,7 @@ CXlxPeer::~CXlxPeer()
 
 bool CXlxPeer::IsAlive(void) const
 {
-    return (m_LastKeepaliveTime.DurationSinceNow() < XLX_KEEPALIVE_TIMEOUT);
+    return (m_LastKeepaliveTime.DurationSinceNow() < g_Config.GetXlxKeepaliveTimeout());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////

@@ -211,6 +211,8 @@ typedef unsigned int            uint;
 ////////////////////////////////////////////////////////////////////////////////////////
 // global objects
 
+#include "cconfig.h"
+
 class CReflector;
 extern CReflector  g_Reflector;
 

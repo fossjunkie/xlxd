@@ -233,7 +233,7 @@ void CCodecStream::Task(void)
     }
     
     // handle timeout
-    if ( !m_LocalQueue.empty() && (m_TimeoutTimer.DurationSinceNow() >= (TRANSCODER_AMBEPACKET_TIMEOUT/1000.0f)) )
+    if ( !m_LocalQueue.empty() && (m_TimeoutTimer.DurationSinceNow() >= (g_Config.GetTranscoderAmbePacketTimeout()/1000.0f)) )
     {
         //std::cout << "ambed packet timeout" << std::endl;
         m_uiTimeoutPackets++;

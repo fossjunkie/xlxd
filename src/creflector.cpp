@@ -392,7 +392,7 @@ void CReflector::XmlReportThread(CReflector *This)
     {
         // report to xml file
         std::ofstream xmlFile;
-        xmlFile.open(XML_PATH, std::ios::out | std::ios::trunc);
+        xmlFile.open(g_Config.GetXmlPath().c_str(), std::ios::out | std::ios::trunc);
         if ( xmlFile.is_open() )
         {
             // write xml file
@@ -404,12 +404,12 @@ void CReflector::XmlReportThread(CReflector *This)
 #ifndef DEBUG_NO_ERROR_ON_XML_OPEN_FAIL
         else
         {
-            std::cout << "Failed to open " << XML_PATH  << std::endl;
+            std::cout << "Failed to open " << g_Config.GetXmlPath() << std::endl;
         }
 #endif
 
         // and wait a bit
-        CTimePoint::TaskSleepFor(XML_UPDATE_PERIOD * 1000);
+        CTimePoint::TaskSleepFor(g_Config.GetXmlUpdatePeriod() * 1000);
     }
 }
 
@@ -424,7 +424,7 @@ void CReflector::JsonReportThread(CReflector *This)
     bOn = false;
 
     // create listening socket
-    if ( Socket.Open(JSON_PORT) )
+    if ( Socket.Open(g_Config.GetJsonPort()) )
     {
         // and loop
         while ( !This->m_bStopThreads )
@@ -717,7 +717,8 @@ void CReflector::SendJsonNodesObject(CUdpSocket &Socket, CIp &Ip)
 
 void CReflector::SendJsonStationsObject(CUdpSocket &Socket, CIp &Ip)
 {
-	char Buffer[15+(LASTHEARD_USERS_MAX_SIZE*94)];
+	std::vector<char> BufferVec(15+(g_Config.GetLastheardSize()*94));
+	char *Buffer = BufferVec.data();
 
     // stations object table
     ::sprintf(Buffer, "{\"stations\":[");

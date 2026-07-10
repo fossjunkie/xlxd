@@ -787,7 +787,7 @@ void CG3Protocol::NeedReload(void)
 {
     struct stat fileStat;
 
-    if (::stat(TERMINALOPTIONS_PATH, &fileStat) != -1)
+    if (::stat(g_Config.GetTerminalPath().c_str(), &fileStat) != -1)
     {
         if (m_LastModTime != fileStat.st_mtime)
         {
@@ -816,7 +816,7 @@ void CG3Protocol::ReadOptions(void)
     int opts = 0;
 
 
-    std::ifstream file(TERMINALOPTIONS_PATH);
+    std::ifstream file(g_Config.GetTerminalPath().c_str());
     if (file.is_open())
     {
         m_GwAddress = 0u;
@@ -857,12 +857,12 @@ void CG3Protocol::ReadOptions(void)
                 }
             }
         }
-        std::cout << "G3 handler loaded " << opts << " options from file " << TERMINALOPTIONS_PATH << std::endl;
+        std::cout << "G3 handler loaded " << opts << " options from file " << g_Config.GetTerminalPath().c_str() << std::endl;
         file.close();
 
         struct stat fileStat;
 
-        if (::stat(TERMINALOPTIONS_PATH, &fileStat) != -1)
+        if (::stat(g_Config.GetTerminalPath().c_str(), &fileStat) != -1)
         {
             m_LastModTime = fileStat.st_mtime;
         }

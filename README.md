@@ -28,6 +28,22 @@ If you want to run this software please make sure that you can provide this
 service free of charge, like the developer team provides the software and the
 network infrastructure free of charge!
 
+# Configuration
+
+Since v2.6.0 xlxd reads its settings from an INI file (default
+`/etc/xlxd/xlxd.ini`, installed by `make install`; see `config/xlxd.ini`
+for a fully commented sample). All settings that previously required
+editing `src/main.h` and recompiling — UDP ports, number of modules,
+YSF default frequencies and autolink, keepalive timing, database
+sources, file paths — are now runtime options.
+
+    xlxd [-c /etc/xlxd/xlxd.ini] [-f]
+
+`-f` keeps the process in the foreground (for systemd or Docker; see
+`scripts/xlxd.service`). The historical invocation
+`xlxd XLX999 <listenip> <ambedip>` still works and overrides the
+config file, but is deprecated.
+
 # Requirements
 
 The software packages for Linux are tested on Debian7 (Wheezy) 32 and 64bit or newer.

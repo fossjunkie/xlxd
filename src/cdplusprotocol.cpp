@@ -44,10 +44,10 @@ bool CDplusProtocol::Init(void)
     m_ReflectorCallsign.PatchCallsign(0, (const uint8 *)"REF", 3);
     
     // create our socket
-    ok &= m_Socket.Open(DPLUS_PORT);
+    ok &= m_Socket.Open(g_Config.GetDplusPort());
     if ( !ok )
     {
-        std::cout << "Error opening socket on port UDP" << DPLUS_PORT << " on ip " << g_Reflector.GetListenIp() << std::endl;
+        std::cout << "Error opening socket on port UDP" << g_Config.GetDplusPort() << " on ip " << g_Reflector.GetListenIp() << std::endl;
     }
     
     // update time
@@ -181,7 +181,7 @@ void CDplusProtocol::Task(void)
     HandleQueue();
     
     // keep client alive
-    if ( m_LastKeepaliveTime.DurationSinceNow() > DPLUS_KEEPALIVE_PERIOD )
+    if ( m_LastKeepaliveTime.DurationSinceNow() > g_Config.GetDplusKeepalivePeriod() )
     {
         //
         HandleKeepalives();

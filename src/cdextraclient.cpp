@@ -51,6 +51,6 @@ CDextraClient::CDextraClient(const CDextraClient &client)
 
 bool CDextraClient::IsAlive(void) const
 {
-    return (m_LastKeepaliveTime.DurationSinceNow() < DEXTRA_KEEPALIVE_TIMEOUT);
+    return (m_LastKeepaliveTime.DurationSinceNow() < g_Config.GetDextraKeepaliveTimeout());
 }
 

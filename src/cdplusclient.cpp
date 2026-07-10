@@ -51,7 +51,7 @@ CDplusClient::CDplusClient(const CDplusClient &client)
 
 bool CDplusClient::IsAlive(void) const
 {
-    return (m_LastKeepaliveTime.DurationSinceNow() < DPLUS_KEEPALIVE_TIMEOUT);
+    return (m_LastKeepaliveTime.DurationSinceNow() < g_Config.GetDplusKeepaliveTimeout());
 }
 
 void CDplusClient::SetMasterOfModule(char c)

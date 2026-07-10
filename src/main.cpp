@@ -24,6 +24,10 @@
 
 #include "main.h"
 #include "creflector.h"
+#include "cdmriddirfile.h"
+#include "cdmriddirhttp.h"
+#include "cysfnodedirfile.h"
+#include "cysfnodedirhttp.h"
 
 #include "syslog.h"
 #include <sys/stat.h>
@@ -33,6 +37,8 @@
 // global objects
 
 CReflector  g_Reflector;
+CDmridDir   *g_DmridDir = NULL;
+CYsfNodeDir *g_YsfNodeDir = NULL;
 
 ////////////////////////////////////////////////////////////////////////////////////////
 // function declaration
@@ -169,6 +175,12 @@ int main(int argc, const char * argv[])
     // splash
     std::cout << "Starting xlxd " << VERSION_MAJOR << "." << VERSION_MINOR << "." << VERSION_REVISION << std::endl << std::endl;
     g_Config.Dump();
+
+    // instantiate the callsign databases per config
+    g_DmridDir = g_Config.IsDmridDbHttp()
+               ? (CDmridDir *)new CDmridDirHttp : (CDmridDir *)new CDmridDirFile;
+    g_YsfNodeDir = g_Config.IsYsfNodeDbHttp()
+               ? (CYsfNodeDir *)new CYsfNodeDirHttp : (CYsfNodeDir *)new CYsfNodeDirFile;
 
     // initialize reflector
     g_Reflector.SetCallsign(g_Config.GetCallsign().c_str());

@@ -107,10 +107,10 @@ bool CReflector::Start(void)
     ok &= g_GateKeeper.Init();
     
     // init dmrid directory
-    g_DmridDir.Init();
+    g_DmridDir->Init();
     
     // init wiresx node directory
-    g_YsfNodeDir.Init();
+    g_YsfNodeDir->Init();
     
     // init the transcoder
     g_Transcoder.Init();
@@ -182,8 +182,8 @@ void CReflector::Stop(void)
     g_GateKeeper.Close();
     
     // close databases
-    g_DmridDir.Close();
-    g_YsfNodeDir.Close();
+    g_DmridDir->Close();
+    g_YsfNodeDir->Close();
 
 }
 

@@ -29,9 +29,6 @@
 #include "cdmriddirfile.h"
 
 
-#if (DMRIDDB_USE_RLX_SERVER == 0)
-CDmridDirFile g_DmridDir;
-#endif
 
 ////////////////////////////////////////////////////////////////////////////////////////
 // constructor & destructor
@@ -72,7 +69,7 @@ bool CDmridDirFile::LoadContent(CBuffer *buffer)
     std::streampos size;
     
     // open file
-    file.open(DMRIDDB_PATH, std::ios::in | std::ios::binary | std::ios::ate);
+    file.open(g_Config.GetDmridDbPath().c_str(), std::ios::in | std::ios::binary | std::ios::ate);
     if ( file.is_open() )
     {
         // read file
@@ -144,7 +141,7 @@ bool CDmridDirFile::RefreshContent(const CBuffer &buffer)
     }
     
     // report
-    std::cout << "Read " << m_DmridMap.size() << " DMR ids from file " << DMRIDDB_PATH << std::endl;
+    std::cout << "Read " << m_DmridMap.size() << " DMR ids from file " << g_Config.GetDmridDbPath().c_str() << std::endl;
     
     // done
     return ok;
@@ -156,7 +153,7 @@ bool CDmridDirFile::GetLastModTime(time_t *time)
     bool ok = false;
     
     struct stat fileStat;
-    if( ::stat(DMRIDDB_PATH, &fileStat) != -1 )
+    if( ::stat(g_Config.GetDmridDbPath().c_str(), &fileStat) != -1 )
     {
         *time = fileStat.st_mtime;
         ok = true;

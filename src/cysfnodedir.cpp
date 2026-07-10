@@ -85,7 +85,7 @@ void CYsfNodeDir::Thread(CYsfNodeDir *This)
     while ( !This->m_bStopThread )
     {
         // Wait 30 seconds
-        CTimePoint::TaskSleepFor(YSFNODEDB_REFRESH_RATE * 60000);
+        CTimePoint::TaskSleepFor(g_Config.GetYsfNodeDbRefreshMin() * 60000);
 
         // have lists files changed ?
         if ( This->NeedReload() )

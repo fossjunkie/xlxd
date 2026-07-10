@@ -159,6 +159,8 @@ bool CConfig::LoadFromStream(std::istream &stream, const std::string &name)
 ////////////////////////////////////////////////////////////////////////////////////////
 // apply & validate
 
+// NOTE: each APPLY_* macro expands to a `return ...;` — it exits Apply()
+// entirely, not just the enclosing if. Keep them single-statement.
 #define APPLY_UINT(field, min, max)  return SetUintField(&(field), value, (min), (max)) ? APPLY_OK : APPLY_INVALID
 #define APPLY_PORT(field)            return SetPortField(&(field), value) ? APPLY_OK : APPLY_INVALID
 #define APPLY_BOOL(field)            return SetBoolField(&(field), value) ? APPLY_OK : APPLY_INVALID
@@ -292,7 +294,7 @@ bool CConfig::SetBoolField(bool *field, const std::string &value)
 
 bool CConfig::SetModuleField(char *field, const std::string &value)
 {
-    if ( (value.size() != 1) || !::isalpha(value[0]) )
+    if ( (value.size() != 1) || !::isalpha((unsigned char)value[0]) )
     {
         return false;
     }

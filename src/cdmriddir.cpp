@@ -86,7 +86,7 @@ void CDmridDir::Thread(CDmridDir *This)
     while ( !This->m_bStopThread )
     {
         // Wait 30 seconds
-        CTimePoint::TaskSleepFor(DMRIDDB_REFRESH_RATE * 60000);
+        CTimePoint::TaskSleepFor(g_Config.GetDmridDbRefreshMin() * 60000);
 
         // have lists files changed ?
         if ( This->NeedReload() )

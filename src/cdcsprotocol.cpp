@@ -43,10 +43,10 @@ bool CDcsProtocol::Init(void)
     m_ReflectorCallsign.PatchCallsign(0, (const uint8 *)"DCS", 3);
     
     // create our socket
-    ok &= m_Socket.Open(DCS_PORT);
+    ok &= m_Socket.Open(g_Config.GetDcsPort());
     if ( !ok )
     {
-        std::cout << "Error opening socket on port UDP" << DCS_PORT << " on ip " << g_Reflector.GetListenIp() << std::endl;
+        std::cout << "Error opening socket on port UDP" << g_Config.GetDcsPort() << " on ip " << g_Reflector.GetListenIp() << std::endl;
     }
     
     // update time
@@ -189,7 +189,7 @@ void CDcsProtocol::Task(void)
     HandleQueue();
     
     // keep client alive
-    if ( m_LastKeepaliveTime.DurationSinceNow() > DCS_KEEPALIVE_PERIOD )
+    if ( m_LastKeepaliveTime.DurationSinceNow() > g_Config.GetDcsKeepalivePeriod() )
     {
         //
         HandleKeepalives();

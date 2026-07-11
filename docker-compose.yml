@@ -1,0 +1,35 @@
+# Example deployment: xlxd reflector + web dashboard.
+# The daemon uses host networking because it binds ~10 fixed UDP ports and
+# needs a raw ICMP socket (NET_RAW) for the Icom G3 protocol.
+services:
+  xlxd:
+    image: ghcr.io/fossjunkie/xlxd:latest        # or: build: { context: ., dockerfile: docker/Dockerfile.xlxd }
+    container_name: xlxd
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_RAW
+    volumes:
+      - ./config/xlxd.ini:/etc/xlxd/xlxd.ini:ro
+      - xlxd-data:/xlxd
+      - xlxd-status:/var/log
+
+  dashboard:
+    image: ghcr.io/fossjunkie/xlxd-dashboard:latest  # or: build: { context: ., dockerfile: docker/Dockerfile.dashboard }
+    container_name: xlxd-dashboard
+    restart: unless-stopped
+    depends_on:
+      - xlxd
+    ports:
+      - "8080:80"
+    volumes:
+      # shared with xlxd so the dashboard can read /var/log/xlxd.xml.
+      # mounted read-write (not :ro) because Apache needs to create its own
+      # /var/log/apache2 log dir inside this volume at startup.
+      - xlxd-status:/var/log
+      # optional operator overrides (uncomment to use):
+      # - ./dashboard-config.inc.php:/var/www/config.inc.php:ro
+
+volumes:
+  xlxd-data:
+  xlxd-status:

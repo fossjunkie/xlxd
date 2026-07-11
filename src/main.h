@@ -49,12 +49,11 @@
 // version -----------------------------------------------------
 
 #define VERSION_MAJOR                   2
-#define VERSION_MINOR                   5
-#define VERSION_REVISION                3
+#define VERSION_MINOR                   6
+#define VERSION_REVISION                0
 
 // global ------------------------------------------------------
 
-#define RUN_AS_DAEMON
 #define JSON_MONITOR
 
 // debug -------------------------------------------------------
@@ -65,8 +64,6 @@
 
 // reflector ---------------------------------------------------
 
-#define NB_OF_MODULES                   10
-//#define NB_OF_MODULES                   NB_MODULES_MAX
 
 // protocols ---------------------------------------------------
 
@@ -157,13 +154,11 @@
 
 // DMRid database -----------------------------------------------
 
-#define DMRIDDB_USE_RLX_SERVER          1                                   // 1 = use http, 0 = use local file
 #define DMRIDDB_PATH                    "/xlxd/dmrid.dat"                   // local file path
 #define DMRIDDB_REFRESH_RATE            180                                 // in minutes
 
 // Wires-X node database ----------------------------------------
 
-#define YSFNODEDB_USE_RLX_SERVER        1                                   // 1 = use http, 0 = use local file
 #define YSFNODEDB_PATH                  "/xlxd/ysfnode.dat"                 // local file path
 #define YSFNODEDB_REFRESH_RATE          180                                 // in minutes
 
@@ -211,27 +206,19 @@ typedef unsigned int            uint;
 ////////////////////////////////////////////////////////////////////////////////////////
 // global objects
 
+#include "cconfig.h"
+
 class CReflector;
 extern CReflector  g_Reflector;
 
 class CGateKeeper;
 extern CGateKeeper g_GateKeeper;
 
-#if (DMRIDDB_USE_RLX_SERVER == 1)
-    class CDmridDirHttp;
-    extern CDmridDirHttp   g_DmridDir;
-#else
-    class CDmridDirFile;
-    extern CDmridDirFile   g_DmridDir;
-#endif
+class CDmridDir;
+extern CDmridDir    *g_DmridDir;
 
-#if (YSFNODEDB_USE_RLX_SERVER == 1)
-    class CYsfNodeDirHttp;
-    extern CYsfNodeDirHttp   g_YsfNodeDir;
-#else
-    class CYsfNodeDirFile;
-    extern CYsfNodeDirFile   g_YsfNodeDir;
-#endif
+class CYsfNodeDir;
+extern CYsfNodeDir  *g_YsfNodeDir;
 
 class CTranscoder;
 extern CTranscoder g_Transcoder;

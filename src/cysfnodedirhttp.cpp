@@ -27,9 +27,6 @@
 #include "creflector.h"
 #include "cysfnodedirhttp.h"
 
-#if (YSFNODEDB_USE_RLX_SERVER == 1)
-CYsfNodeDirHttp g_YsfNodeDir;
-#endif
 
 
 ////////////////////////////////////////////////////////////////////////////////////////

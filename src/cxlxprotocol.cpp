@@ -45,10 +45,10 @@ bool CXlxProtocol::Init(void)
     m_ReflectorCallsign.PatchCallsign(0, (const uint8 *)"XLX", 3);
     
     // create our socket
-    ok &= m_Socket.Open(XLX_PORT);
+    ok &= m_Socket.Open(g_Config.GetXlxPort());
     if ( !ok )
     {
-        std::cout << "Error opening socket on port UDP" << XLX_PORT << " on ip " << g_Reflector.GetListenIp() << std::endl;
+        std::cout << "Error opening socket on port UDP" << g_Config.GetXlxPort() << " on ip " << g_Reflector.GetListenIp() << std::endl;
     }
     
     // update time
@@ -220,7 +220,7 @@ void CXlxProtocol::Task(void)
     HandleQueue();
     
     // keep alive
-    if ( m_LastKeepaliveTime.DurationSinceNow() > XLX_KEEPALIVE_PERIOD )
+    if ( m_LastKeepaliveTime.DurationSinceNow() > g_Config.GetXlxKeepalivePeriod() )
     {
         // handle keep alives
         HandleKeepalives();
@@ -230,7 +230,7 @@ void CXlxProtocol::Task(void)
     }
     
     // peer connections
-    if ( m_LastPeersLinkTime.DurationSinceNow() > XLX_RECONNECT_PERIOD )
+    if ( m_LastPeersLinkTime.DurationSinceNow() > g_Config.GetXlxReconnectPeriod() )
     {
         // handle remote peers connections
         HandlePeerLinks();
@@ -383,7 +383,7 @@ void CXlxProtocol::HandlePeerLinks(void)
             item->ResolveIp();
             // send connect packet to re-initiate peer link
             EncodeConnectPacket(&buffer, item->GetModules());
-            m_Socket.Send(buffer, item->GetIp(), XLX_PORT);
+            m_Socket.Send(buffer, item->GetIp(), g_Config.GetXlxPort());
             std::cout << "Sending connect packet to XLX peer " << item->GetCallsign() << " @ " << item->GetIp() << " for modules " << item->GetModules() << std::endl;
         }
     }

@@ -97,7 +97,7 @@ bool CTranscoder::Init(void)
     m_Ip = g_Reflector.GetTranscoderIp();
     
     // create our socket
-    ok = m_Socket.Open(TRANSCODER_PORT);
+    ok = m_Socket.Open(g_Config.GetTranscoderPort());
     if ( ok )
     {
         // start  thread;
@@ -105,7 +105,7 @@ bool CTranscoder::Init(void)
     }
     else
     {
-        std::cout << "Error opening socket on port UDP" << TRANSCODER_PORT << " on ip " << g_Reflector.GetListenIp() << std::endl;
+        std::cout << "Error opening socket on port UDP" << g_Config.GetTranscoderPort() << " on ip " << g_Reflector.GetListenIp() << std::endl;
     }
 
     // done
@@ -189,7 +189,7 @@ void CTranscoder::Task(void)
     }
     
     // keep client alive
-    if ( m_LastKeepaliveTime.DurationSinceNow() > TRANSCODER_KEEPALIVE_PERIOD )
+    if ( m_LastKeepaliveTime.DurationSinceNow() > g_Config.GetTranscoderKeepalivePeriod() )
     {
         //
         HandleKeepalives();
@@ -217,7 +217,7 @@ CCodecStream *CTranscoder::GetStream(CPacketStream *PacketStream, uint8 uiCodecI
             // yes, post openstream request
             EncodeOpenstreamPacket(&Buffer, uiCodecIn, (uiCodecIn == CODEC_AMBEPLUS) ? CODEC_AMBE2PLUS : CODEC_AMBEPLUS);
             m_SemaphoreOpenStream.PreWaitFor(); // pre flag waiting notify and discard timedout notify(s) count
-            m_Socket.Send(Buffer, m_Ip, TRANSCODER_PORT);
+            m_Socket.Send(Buffer, m_Ip, g_Config.GetTranscoderPort());
             
             // wait relpy here
             if ( m_SemaphoreOpenStream.WaitFor(AMBED_OPENSTREAM_TIMEOUT) )
@@ -241,7 +241,7 @@ CCodecStream *CTranscoder::GetStream(CPacketStream *PacketStream, uint8 uiCodecI
                     {
                         // send close packet
                         EncodeClosestreamPacket(&Buffer, stream->GetStreamId());
-                        m_Socket.Send(Buffer, m_Ip, TRANSCODER_PORT);
+                        m_Socket.Send(Buffer, m_Ip, g_Config.GetTranscoderPort());
                         // and delete
                         delete stream;
                         stream = NULL;
@@ -279,7 +279,7 @@ void CTranscoder::ReleaseStream(CCodecStream *stream)
                 {
                     // send close packet
                     EncodeClosestreamPacket(&Buffer, m_Streams[i]->GetStreamId());
-                    m_Socket.Send(Buffer, m_Ip, TRANSCODER_PORT);
+                    m_Socket.Send(Buffer, m_Ip, g_Config.GetTranscoderPort());
                     
                     // display stats
                     //if ( m_Streams[i]->GetPingMin() >= 0.0 )
@@ -321,10 +321,10 @@ void CTranscoder::HandleKeepalives(void)
     
     // send keepalive
     EncodeKeepAlivePacket(&keepalive);
-    m_Socket.Send(keepalive, m_Ip, TRANSCODER_PORT);
+    m_Socket.Send(keepalive, m_Ip, g_Config.GetTranscoderPort());
     
     // check if still with us
-    if ( m_bConnected && (m_LastActivityTime.DurationSinceNow() >= TRANSCODER_KEEPALIVE_TIMEOUT) )
+    if ( m_bConnected && (m_LastActivityTime.DurationSinceNow() >= g_Config.GetTranscoderKeepaliveTimeout()) )
     {
         // no, disconnect
         m_bConnected = false;

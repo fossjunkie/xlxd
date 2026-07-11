@@ -40,7 +40,7 @@ CReflector::CReflector()
     m_bStopThreads = false;
     m_XmlReportThread = NULL;
     m_JsonReportThread = NULL;
-    for ( int i = 0; i < NB_OF_MODULES; i++ )
+    for ( int i = 0; i < NB_MODULES_MAX; i++ )
     {
         m_RouterThreads[i] = NULL;
     }
@@ -58,7 +58,7 @@ CReflector::CReflector(const CCallsign &callsign)
     m_bStopThreads = false;
     m_XmlReportThread = NULL;
     m_JsonReportThread = NULL;
-    for ( int i = 0; i < NB_OF_MODULES; i++ )
+    for ( int i = 0; i < NB_MODULES_MAX; i++ )
     {
         m_RouterThreads[i] = NULL;
     }
@@ -82,7 +82,7 @@ CReflector::~CReflector()
         m_JsonReportThread->join();
         delete m_JsonReportThread;
     }
-    for ( int i = 0; i < NB_OF_MODULES; i++ )
+    for ( int i = 0; i < NB_MODULES_MAX; i++ )
     {
         if ( m_RouterThreads[i] != NULL )
         {
@@ -107,10 +107,10 @@ bool CReflector::Start(void)
     ok &= g_GateKeeper.Init();
     
     // init dmrid directory
-    g_DmridDir.Init();
+    g_DmridDir->Init();
     
     // init wiresx node directory
-    g_YsfNodeDir.Init();
+    g_YsfNodeDir->Init();
     
     // init the transcoder
     g_Transcoder.Init();
@@ -122,7 +122,7 @@ bool CReflector::Start(void)
     if ( ok )
     {
         // start one thread per reflector module
-        for ( int i = 0; i < NB_OF_MODULES; i++ )
+        for ( int i = 0; i < g_Config.GetModulesCount(); i++ )
         {
             m_RouterThreads[i] = new std::thread(CReflector::RouterThread, this, &(m_Streams[i]));
         }
@@ -162,7 +162,7 @@ void CReflector::Stop(void)
     }
 
     // stop & delete all router thread
-    for ( int i = 0; i < NB_OF_MODULES; i++ )
+    for ( int i = 0; i < g_Config.GetModulesCount(); i++ )
     {
         if ( m_RouterThreads[i] != NULL )
         {
@@ -182,8 +182,8 @@ void CReflector::Stop(void)
     g_GateKeeper.Close();
     
     // close databases
-    g_DmridDir.Close();
-    g_YsfNodeDir.Close();
+    g_DmridDir->Close();
+    g_YsfNodeDir->Close();
 
 }
 
@@ -392,7 +392,7 @@ void CReflector::XmlReportThread(CReflector *This)
     {
         // report to xml file
         std::ofstream xmlFile;
-        xmlFile.open(XML_PATH, std::ios::out | std::ios::trunc);
+        xmlFile.open(g_Config.GetXmlPath().c_str(), std::ios::out | std::ios::trunc);
         if ( xmlFile.is_open() )
         {
             // write xml file
@@ -404,12 +404,12 @@ void CReflector::XmlReportThread(CReflector *This)
 #ifndef DEBUG_NO_ERROR_ON_XML_OPEN_FAIL
         else
         {
-            std::cout << "Failed to open " << XML_PATH  << std::endl;
+            std::cout << "Failed to open " << g_Config.GetXmlPath() << std::endl;
         }
 #endif
 
         // and wait a bit
-        CTimePoint::TaskSleepFor(XML_UPDATE_PERIOD * 1000);
+        CTimePoint::TaskSleepFor(g_Config.GetXmlUpdatePeriod() * 1000);
     }
 }
 
@@ -424,7 +424,7 @@ void CReflector::JsonReportThread(CReflector *This)
     bOn = false;
 
     // create listening socket
-    if ( Socket.Open(JSON_PORT) )
+    if ( Socket.Open(g_Config.GetJsonPort()) )
     {
         // and loop
         while ( !This->m_bStopThreads )
@@ -559,7 +559,7 @@ void CReflector::OnStreamClose(const CCallsign &callsign)
 int CReflector::GetModuleIndex(char module) const
 {
     int i = (int)module - (int)'A';
-    if ( (i < 0) || (i >= NB_OF_MODULES) )
+    if ( (i < 0) || (i >= g_Config.GetModulesCount()) )
     {
         i = -1;
     }
@@ -672,11 +672,11 @@ void CReflector::SendJsonReflectorObject(CUdpSocket &Socket, CIp &Ip)
 
 	// build string
 	::sprintf(Buffer, "{\"reflector\":\"%s\",\"modules\":[", cs);
-    for ( int i = 0; i < NB_OF_MODULES; i++ )
+    for ( int i = 0; i < g_Config.GetModulesCount(); i++ )
     {
     	::strcat(Buffer, mod);
     	mod[1]++;
-        if ( i < NB_OF_MODULES-1 )
+        if ( i < g_Config.GetModulesCount()-1 )
         {
         	::strcat(Buffer, ",");
         }
@@ -717,7 +717,8 @@ void CReflector::SendJsonNodesObject(CUdpSocket &Socket, CIp &Ip)
 
 void CReflector::SendJsonStationsObject(CUdpSocket &Socket, CIp &Ip)
 {
-	char Buffer[15+(LASTHEARD_USERS_MAX_SIZE*94)];
+	std::vector<char> BufferVec(15+(g_Config.GetLastheardSize()*94));
+	char *Buffer = BufferVec.data();
 
     // stations object table
     ::sprintf(Buffer, "{\"stations\":[");

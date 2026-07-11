@@ -48,5 +48,5 @@ CDmrplusClient::CDmrplusClient(const CDmrplusClient &client)
 
 bool CDmrplusClient::IsAlive(void) const
 {
-    return (m_LastKeepaliveTime.DurationSinceNow() < DMRPLUS_KEEPALIVE_TIMEOUT);
+    return (m_LastKeepaliveTime.DurationSinceNow() < g_Config.GetDmrplusKeepaliveTimeout());
 }

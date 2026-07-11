@@ -134,11 +134,11 @@ protected:
     CProtocols      m_Protocols;        // list of supported protocol handlers
     
     // queues
-    std::array<CPacketStream, NB_OF_MODULES> m_Streams;
+    std::array<CPacketStream, NB_MODULES_MAX> m_Streams;
     
     // threads
     bool            m_bStopThreads;
-    std::array<std::thread *, NB_OF_MODULES> m_RouterThreads;
+    std::array<std::thread *, NB_MODULES_MAX> m_RouterThreads;
     std::thread    *m_XmlReportThread;
     std::thread    *m_JsonReportThread;
     

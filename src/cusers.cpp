@@ -46,7 +46,7 @@ void CUsers::AddUser(const CUser &user)
     std::sort(m_Users.begin(), m_Users.end());
     
     // if list size too big, remove oldest
-    if ( m_Users.size() >= (LASTHEARD_USERS_MAX_SIZE-1) )
+    if ( m_Users.size() >= (g_Config.GetLastheardSize()-1) )
     {
         m_Users.resize(m_Users.size()-1);
     }

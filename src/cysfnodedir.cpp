@@ -85,7 +85,7 @@ void CYsfNodeDir::Thread(CYsfNodeDir *This)
     while ( !This->m_bStopThread )
     {
         // Wait 30 seconds
-        CTimePoint::TaskSleepFor(YSFNODEDB_REFRESH_RATE * 60000);
+        CTimePoint::TaskSleepFor(g_Config.GetYsfNodeDbRefreshMin() * 60000);
 
         // have lists files changed ?
         if ( This->NeedReload() )
@@ -128,8 +128,8 @@ bool CYsfNodeDir::FindFrequencies(const CCallsign &callsign, uint32 *txfreq, uin
     }
     else
     {
-        *txfreq = YSF_DEFAULT_NODE_TX_FREQ;
-        *rxfreq = YSF_DEFAULT_NODE_RX_FREQ;
+        *txfreq = g_Config.GetYsfDefaultTxFreq();
+        *rxfreq = g_Config.GetYsfDefaultRxFreq();
         return false;
     }
 }

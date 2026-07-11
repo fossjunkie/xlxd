@@ -55,10 +55,10 @@ bool CYsfProtocol::Init(void)
     m_ReflectorCallsign.PatchCallsign(0, (const uint8 *)"YSF", 3);
     
     // create our socket
-    ok &= m_Socket.Open(YSF_PORT);
+    ok &= m_Socket.Open(g_Config.GetYsfPort());
     if ( !ok )
     {
-        std::cout << "Error opening socket on port UDP" << YSF_PORT << " on ip " << g_Reflector.GetListenIp() << std::endl;
+        std::cout << "Error opening socket on port UDP" << g_Config.GetYsfPort() << " on ip " << g_Reflector.GetListenIp() << std::endl;
     }
     
     // init the wiresx cmd handler
@@ -176,10 +176,11 @@ void CYsfProtocol::Task(void)
                     // create the client
                     CYsfClient *newclient = new CYsfClient(Callsign, Ip);
                     
-                    // aautolink, if enabled
-                    #if YSF_AUTOLINK_ENABLE
-                        newclient->SetReflectorModule(YSF_AUTOLINK_MODULE);
-                    #endif
+                    // autolink, if enabled
+                    if ( g_Config.IsYsfAutolinkEnabled() )
+                    {
+                        newclient->SetReflectorModule(g_Config.GetYsfAutolinkModule());
+                    }
                     
                     // and append
                     clients->AddClient(newclient);
@@ -223,7 +224,7 @@ void CYsfProtocol::Task(void)
     HandleQueue();
     
     // keep client alive
-    if ( m_LastKeepaliveTime.DurationSinceNow() > YSF_KEEPALIVE_PERIOD )
+    if ( m_LastKeepaliveTime.DurationSinceNow() > g_Config.GetYsfKeepalivePeriod() )
     {
         //
         HandleKeepalives();
@@ -477,7 +478,7 @@ bool CYsfProtocol::IsValidDvHeaderPacket(const CIp &Ip, const CYSFFICH &Fich, co
             rpt1.SetModule(YSF_MODULE_ID);
             CCallsign rpt2 = m_ReflectorCallsign;
 
-            if ( (Fich.getSQ() >= 10) && (Fich.getSQ() < 10+NB_OF_MODULES) )
+            if ( (Fich.getSQ() >= 10) && (Fich.getSQ() < 10+g_Config.GetModulesCount()) )
             {
                 // set module based on DG-ID value
                 rpt2.SetModule( 'A' + (char)(Fich.getSQ() - 10) );

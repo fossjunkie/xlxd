@@ -27,9 +27,6 @@
 #include "creflector.h"
 #include "cdmriddirhttp.h"
 
-#if (DMRIDDB_USE_RLX_SERVER == 1)
-CDmridDirHttp g_DmridDir;
-#endif
 
 
 

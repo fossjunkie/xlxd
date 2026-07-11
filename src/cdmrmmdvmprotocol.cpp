@@ -67,7 +67,7 @@ bool CDmrmmdvmProtocol::Init(void)
     //m_ReflectorCallsign.PatchCallsign(0, (const uint8 *)"DMR", 3);
     
     // create our socket
-    ok &= m_Socket.Open(DMRMMDVM_PORT);
+    ok &= m_Socket.Open(g_Config.GetDmrmmdvmPort());
     
     // update time
     m_LastKeepaliveTime.Now();
@@ -262,7 +262,7 @@ void CDmrmmdvmProtocol::Task(void)
     
     
     // keep client alive
-    if ( m_LastKeepaliveTime.DurationSinceNow() > DMRMMDVM_KEEPALIVE_PERIOD )
+    if ( m_LastKeepaliveTime.DurationSinceNow() > g_Config.GetDmrmmdvmKeepalivePeriod() )
     {
         //
         HandleKeepalives();
@@ -1029,7 +1029,7 @@ void CDmrmmdvmProtocol::EncodeDvLastPacket(const CDvHeaderPacket &Packet, uint8 
 char CDmrmmdvmProtocol::DmrDstIdToModule(uint32 tg) const
 {
     // is it a 4xxx ?
-    if ( (tg >= 4001) && (tg <= (4000 + NB_OF_MODULES)) )
+    if ( (tg >= 4001) && (tg <= (4000 + g_Config.GetModulesCount())) )
     {
         return ((char)(tg - 4001) + 'A');
     }

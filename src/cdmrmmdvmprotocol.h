@@ -132,7 +132,7 @@ protected:
     uint16              m_uiStreamId;
     
     // for queue header caches
-    std::array<CDmrmmdvmStreamCacheItem, NB_OF_MODULES>    m_StreamsCache;
+    std::array<CDmrmmdvmStreamCacheItem, NB_MODULES_MAX>    m_StreamsCache;
     
     // for authentication
     uint32              m_uiAuthSeed;

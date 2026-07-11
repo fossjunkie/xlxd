@@ -48,5 +48,5 @@ CImrsClient::CImrsClient(const CImrsClient &client)
 
 bool CImrsClient::IsAlive(void) const
 {
-    return (m_LastKeepaliveTime.DurationSinceNow() < IMRS_KEEPALIVE_TIMEOUT);
+    return (m_LastKeepaliveTime.DurationSinceNow() < g_Config.GetImrsKeepaliveTimeout());
 }

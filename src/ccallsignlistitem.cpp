@@ -45,7 +45,7 @@ CCallsignListItem::CCallsignListItem(const CCallsign &callsign, const CIp &ip, c
         ::memset(m_Modules, 0, sizeof(m_Modules));
         if ( modules[0] == '*' )
         {
-            for ( char i = 0; i < NB_OF_MODULES; i++ )
+            for ( char i = 0; i < g_Config.GetModulesCount(); i++ )
             {
                 m_Modules[i] = 'A' + i;
             }
@@ -56,7 +56,7 @@ CCallsignListItem::CCallsignListItem(const CCallsign &callsign, const CIp &ip, c
             int j = 0;
             for ( int i = 0; i < n; i++ )
             {
-                if ( (modules[i] - 'A') < NB_OF_MODULES )
+                if ( (modules[i] - 'A') < g_Config.GetModulesCount() )
                 {
                     m_Modules[j++] = modules[i];
                 }
@@ -75,7 +75,7 @@ CCallsignListItem::CCallsignListItem(const CCallsign &callsign, const char *url,
         ::memset(m_Modules, 0, sizeof(m_Modules));
         if ( modules[0] == '*' )
         {
-            for ( char i = 0; i < NB_OF_MODULES; i++ )
+            for ( char i = 0; i < g_Config.GetModulesCount(); i++ )
             {
                 m_Modules[i] = 'A' + i;
             }
@@ -86,7 +86,7 @@ CCallsignListItem::CCallsignListItem(const CCallsign &callsign, const char *url,
             int j = 0;
             for ( int i = 0; i < n; i++ )
             {
-                if ( (modules[i] - 'A') < NB_OF_MODULES )
+                if ( (modules[i] - 'A') < g_Config.GetModulesCount() )
                 {
                     m_Modules[j++] = modules[i];
                 }

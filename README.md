@@ -28,6 +28,48 @@ If you want to run this software please make sure that you can provide this
 service free of charge, like the developer team provides the software and the
 network infrastructure free of charge!
 
+# Configuration
+
+Since v2.6.0 xlxd reads its settings from an INI file (default
+`/etc/xlxd/xlxd.ini`, installed by `make install`; see `config/xlxd.ini`
+for a fully commented sample). All settings that previously required
+editing `src/main.h` and recompiling — UDP ports, number of modules,
+YSF default frequencies and autolink, keepalive timing, database
+sources, file paths — are now runtime options.
+
+    xlxd [-c /etc/xlxd/xlxd.ini] [-f]
+
+`-f` keeps the process in the foreground (for systemd or Docker; see
+`scripts/xlxd.service`). The historical invocation
+`xlxd XLX999 <listenip> <ambedip>` still works and overrides the
+config file, but is deprecated.
+
+# Docker
+
+Prebuilt multi-arch (amd64/arm64) images are published to GitHub Container
+Registry on every release:
+
+- `ghcr.io/fossjunkie/xlxd` — the reflector daemon
+- `ghcr.io/fossjunkie/xlxd-dashboard` — the web dashboard
+
+Quick start:
+
+    # 1. create your config from the sample shipped in the image
+    docker run --rm ghcr.io/fossjunkie/xlxd:latest cat /etc/xlxd/xlxd.ini.sample > config/xlxd.ini
+    # 2. edit config/xlxd.ini (at minimum set [reflector] callsign)
+    # 3. bring up daemon + dashboard
+    docker compose up -d
+
+The daemon runs with `network_mode: host` and the `NET_RAW` capability: it
+binds a fixed set of UDP ports and opens a raw ICMP socket for the Icom G3
+protocol, neither of which works behind Docker's default bridge NAT. The
+dashboard is published on <http://localhost:8080>. The two containers share a
+volume so the dashboard can read the daemon's XML status file.
+
+The AMBE transcoder (`ambed`) is not containerized here because it needs a
+physical USB AMBE-3000/3003 device; run it on the host or pass the USB device
+into a container yourself.
+
 # Requirements
 
 The software packages for Linux are tested on Debian7 (Wheezy) 32 and 64bit or newer.

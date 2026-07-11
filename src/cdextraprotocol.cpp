@@ -44,10 +44,10 @@ bool CDextraProtocol::Init(void)
     m_ReflectorCallsign.PatchCallsign(0, (const uint8 *)"XRF", 3);
     
     // create our socket
-    ok &= m_Socket.Open(DEXTRA_PORT);
+    ok &= m_Socket.Open(g_Config.GetDextraPort());
     if ( !ok )
     {
-        std::cout << "Error opening socket on port UDP" << DEXTRA_PORT << " on ip " << g_Reflector.GetListenIp() << std::endl;
+        std::cout << "Error opening socket on port UDP" << g_Config.GetDextraPort() << " on ip " << g_Reflector.GetListenIp() << std::endl;
     }
     
     // update time
@@ -215,7 +215,7 @@ void CDextraProtocol::Task(void)
     HandleQueue();
         
     // keep client alive
-    if ( m_LastKeepaliveTime.DurationSinceNow() > DEXTRA_KEEPALIVE_PERIOD )
+    if ( m_LastKeepaliveTime.DurationSinceNow() > g_Config.GetDextraKeepalivePeriod() )
     {
         //
         HandleKeepalives();

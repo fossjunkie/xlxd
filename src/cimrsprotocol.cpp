@@ -46,10 +46,10 @@ bool CImrsProtocol::Init(void)
     m_ReflectorCallsign.PatchCallsign(0, (const uint8 *)"IMR", 3);
     
     // create our socket
-    ok &= m_Socket.Open(IMRS_PORT);
+    ok &= m_Socket.Open(g_Config.GetImrsPort());
     if ( !ok )
     {
-        std::cout << "Error opening socket on port UDP" << IMRS_PORT << " on ip " << g_Reflector.GetListenIp() << std::endl;
+        std::cout << "Error opening socket on port UDP" << g_Config.GetImrsPort() << " on ip " << g_Reflector.GetListenIp() << std::endl;
     }
     
     // update time
@@ -82,7 +82,7 @@ void CImrsProtocol::Task(void)
     if ( m_Socket.Receive(&Buffer, &Ip, 20) != -1 )
     {
         // force port
-        Ip.SetPort(IMRS_PORT);
+        Ip.SetPort(g_Config.GetImrsPort());
         // crack the packet
         if ( IsValidDvFramePacket(Ip, Buffer, Frames) )
         {
@@ -125,11 +125,11 @@ void CImrsProtocol::Task(void)
             
             // acknowledge request
             EncodePongPacket(&Buffer);
-            m_Socket.Send(Buffer, Ip, IMRS_PORT);
+            m_Socket.Send(Buffer, Ip, g_Config.GetImrsPort());
 
             // our turn
             EncodePingPacket(&Buffer);
-            m_Socket.Send(Buffer, Ip, IMRS_PORT);
+            m_Socket.Send(Buffer, Ip, g_Config.GetImrsPort());
         }
         else if ( IsValidConnectPacket(Buffer, &Callsign, &Version) )
         {
@@ -153,7 +153,7 @@ void CImrsProtocol::Task(void)
                     // create the client
                     CImrsClient *newclient = new CImrsClient(Callsign, Ip);
                     // connect to default module
-                    newclient->SetReflectorModule(IMRS_DEFAULT_MODULE);
+                    newclient->SetReflectorModule(g_Config.GetImrsDefaultModule());
                     
                     // and append
                     clients->AddClient(newclient);
@@ -181,7 +181,7 @@ void CImrsProtocol::Task(void)
     HandleQueue();
     
     // keep client alive
-    if ( m_LastKeepaliveTime.DurationSinceNow() > IMRS_KEEPALIVE_PERIOD )
+    if ( m_LastKeepaliveTime.DurationSinceNow() > g_Config.GetImrsKeepalivePeriod() )
     {
         //
         HandleKeepalives();
@@ -328,7 +328,7 @@ void CImrsProtocol::HandleQueue(void)
                 if ( !client->IsAMaster() && (client->GetReflectorModule() == packet->GetModuleId()) )
                 {
                     // no, send the packet
-                    m_Socket.Send(buffer, client->GetIp(), IMRS_PORT);
+                    m_Socket.Send(buffer, client->GetIp(), g_Config.GetImrsPort());
                     //std::cout << "sending " << buffer.size() << " bytes to " << client->GetIp() << std::endl;
                 }
                 // as DR-2X doesn't seems to respond to keepalives when receiving a stream
@@ -669,7 +669,7 @@ void CImrsProtocol::EncodePongPacket(CBuffer *Buffer) const
     uint32 dgids32 = 0x00000004;
     uint32 mask32  = 0x00000400;
     // modules 10->31
-    for ( int i = 0; i < (int)(MIN(NB_OF_MODULES,22)); i++ )
+    for ( int i = 0; i < (int)(MIN(g_Config.GetModulesCount(),22)); i++ )
     {
         dgids32 |= mask32;
         mask32 = mask32 << 1;
@@ -681,7 +681,7 @@ void CImrsProtocol::EncodePongPacket(CBuffer *Buffer) const
     // module 32->35
     uint8 dgids8 = 0x00;
     uint8 mask8 = 0x01;
-    for ( int i = 22; i < NB_OF_MODULES; i++ )
+    for ( int i = 22; i < g_Config.GetModulesCount(); i++ )
     {
         dgids8 |= mask8;
         mask8 = mask8 << 1;
@@ -914,7 +914,7 @@ char CImrsProtocol::DgidToModule(uint8 uiDgid) const
 {
     char cModule = ' ';
     
-    if ( (uiDgid >= 10) && (uiDgid < (10+NB_OF_MODULES)) )
+    if ( (uiDgid >= 10) && (uiDgid < (10+g_Config.GetModulesCount())) )
     {
         cModule = 'A' + (uiDgid-10);
     }
@@ -925,7 +925,7 @@ uint8 CImrsProtocol::ModuleToDgid(char cModule) const
 {
     uint8 uiDgid = 0x00;
     
-    if ( (cModule >= 'A') && (cModule < ('A'+NB_OF_MODULES)) )
+    if ( (cModule >= 'A') && (cModule < ('A'+g_Config.GetModulesCount())) )
     {
         uiDgid = 10 + (cModule - 'A');
     }

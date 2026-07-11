@@ -1,0 +1,14 @@
+[Unit]
+Description=XLX Multiprotocol Reflector
+Documentation=https://github.com/LX3JL/xlxd
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/xlxd/xlxd -f -c /etc/xlxd/xlxd.ini
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

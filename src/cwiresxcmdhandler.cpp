@@ -149,7 +149,7 @@ void CWiresxCmdHandler::Task(void)
     {
         // fill our info object
         Info = m_ReflectorWiresxInfo;
-        g_YsfNodeDir.FindFrequencies(Cmd.GetCallsign(), &uiNodeTxFreq, &uiNodeRxFreq);
+        g_YsfNodeDir->FindFrequencies(Cmd.GetCallsign(), &uiNodeTxFreq, &uiNodeRxFreq);
         Info.SetFrequencies(uiNodeTxFreq, uiNodeRxFreq);
 
         // find our client and the module it's currentlink linked to
@@ -177,7 +177,7 @@ void CWiresxCmdHandler::Task(void)
                 ReplyToWiresxAllReqPacket(Cmd.GetIp(), Info, Cmd.GetArg());
                 break;
             case WIRESX_CMD_CONN_REQ:
-                if ( (Cmd.GetArg() >= 1) && (Cmd.GetArg() <= NB_OF_MODULES) )
+                if ( (Cmd.GetArg() >= 1) && (Cmd.GetArg() <= g_Config.GetModulesCount()) )
                 {
                     cModule = 'A' + (char)(Cmd.GetArg() - 1);
                     std::cout << "Wires-X CONN_REQ command to link on module " << cModule << " from " << Cmd.GetCallsign() << " at " << Cmd.GetIp() << std::endl;
@@ -344,8 +344,8 @@ bool CWiresxCmdHandler::ReplyToWiresxAllReqPacket(const CIp &Ip, const CWiresxIn
     ::memcpy(data + 12U, WiresxInfo.GetNode(), 10U);
 
     // number of entries
-    uint total = NB_OF_MODULES;
-    uint n = NB_OF_MODULES - Start;
+    uint total = g_Config.GetModulesCount();
+    uint n = g_Config.GetModulesCount() - Start;
     if (n > 20U)
         n = 20U;
     ::sprintf((char*)(data + 22U), "%03u%03u", n, total);

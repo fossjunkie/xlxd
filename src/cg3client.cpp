@@ -49,6 +49,6 @@ CG3Client::CG3Client(const CG3Client &client)
 
 bool CG3Client::IsAlive(void) const
 {
-    return (m_LastKeepaliveTime.DurationSinceNow() < G3_KEEPALIVE_TIMEOUT);
+    return (m_LastKeepaliveTime.DurationSinceNow() < g_Config.GetG3KeepaliveTimeout());
 }
 

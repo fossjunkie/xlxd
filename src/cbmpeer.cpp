@@ -78,7 +78,7 @@ CBmPeer::~CBmPeer()
 
 bool CBmPeer::IsAlive(void) const
 {
-    return (m_LastKeepaliveTime.DurationSinceNow() < XLX_KEEPALIVE_TIMEOUT);
+    return (m_LastKeepaliveTime.DurationSinceNow() < g_Config.GetXlxKeepaliveTimeout());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////

@@ -1,0 +1,19 @@
+# syntax=docker/dockerfile:1
+FROM php:8.3-apache
+LABEL org.opencontainers.image.title="xlxd-dashboard" \
+      org.opencontainers.image.description="Web dashboard for the XLX reflector" \
+      org.opencontainers.image.source="https://github.com/LX3JL/xlxd" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later"
+
+# dashboard2 is the web root; index.php includes ../config.inc.php (one level
+# above the web root) as an optional operator override.
+COPY dashboard2/ /var/www/html/
+# provide an empty overridable config placeholder location above the web root
+RUN touch /var/www/config.inc.php \
+ && chown -R www-data:www-data /var/www/html /var/www/config.inc.php
+
+# the daemon writes its status XML here; share this path via a volume with the
+# xlxd container (read-only is fine for the dashboard)
+VOLUME ["/var/log"]
+EXPOSE 80
+# php:8-apache already sets the apache foreground CMD

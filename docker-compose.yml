@@ -23,7 +23,10 @@ services:
     ports:
       - "8080:80"
     volumes:
-      - xlxd-status:/var/log:ro
+      # shared with xlxd so the dashboard can read /var/log/xlxd.xml.
+      # mounted read-write (not :ro) because Apache needs to create its own
+      # /var/log/apache2 log dir inside this volume at startup.
+      - xlxd-status:/var/log
       # optional operator overrides (uncomment to use):
       # - ./dashboard-config.inc.php:/var/www/config.inc.php:ro
 
